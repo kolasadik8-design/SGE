@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#059669">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>odù Pharmacy Pro - V10</title>
@@ -604,5 +606,10 @@ function renderAll(){
 document.addEventListener('DOMContentLoaded',()=>{ syncRateUI(); renderAll(); let pn=document.getElementById('pharmacyNameDisplay'); if(pn) pn.textContent=state.pharmacy.name; });
 syncRateUI(); renderAll();
 </script>
+  <script>
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  navigator.serviceWorker.register('./sw.js').then(()=>console.log('SW V11 registered')).catch(e=>console.log('SW fail',e));
+}
+  </script>
 </body>
 </html>
