@@ -1,91 +1,236 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Active Care Pharmacy - ODU</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<link rel="manifest" href="./manifest.json"><meta name="theme-color" content="#059669">
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#059669">
 <link rel="stylesheet" href="./print.css" media="print">
+<script src="https://cdn.tailwindcss.com"></script>
 <style>
-body{font-family:'Segoe UI',Arial,sans-serif;background:#f1f5f9}.card{background:#fff;border-radius:14px;padding:14px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
-.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0f172a,#059669);padding:16px}
-.login-card{width:100%;max-width:400px;background:#fff;border-radius:20px;padding:28px 24px;box-shadow:0 20px 50px rgba(0,0,0,.35);text-align:center}
-.login-logo{font-size:52px}.login-title{font-size:22px;font-weight:900;color:#0f172a;margin:0}.login-sub{font-size:13px;color:#64748b}
-.login-badge{display:inline-block;margin:12px 0 16px;background:#ecfdf5;color:#059669;font-size:11px;font-weight:800;padding:6px 12px;border-radius:999px}
-.login-error{background:#fef2f2;color:#dc2626;border:1px solid #fecaca;padding:10px;border-radius:10px;font-size:13px;margin-bottom:12px}
-.login-label{display:block;text-align:left;font-size:12px;font-weight:700;color:#334155;margin:12px 0 6px}
-.login-input{width:100%;padding:13px 14px;border:2px solid #e2e8f0;border-radius:12px;font-size:15px;outline:none;box-sizing:border-box;background:#f8fafc}
-.login-input:focus{border-color:#059669;background:#fff}.login-pin{text-align:center;font-size:22px;letter-spacing:12px;font-weight:800}
-.login-btn{width:100%;margin-top:18px;padding:14px;border:none;border-radius:12px;background:#059669;color:#fff;font-size:16px;font-weight:800;cursor:pointer}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:999;padding:16px;overflow:auto}
-.modal-card{width:100%;max-width:520px;background:#fff;border-radius:18px;padding:22px;max-height:92vh;overflow:auto}
-.hidden{display:none!important}.role-cashier .admin-only{display:none!important}
-.shelf-badge{background:#e0e7ff;color:#3730a3;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#f1f5f9;}
+.card{background:#fff;border-radius:14px;padding:14px;box-shadow:0 2px 8px rgba(0,0,0,.06);}
+.page.hidden,.hidden{display:none!important;}
+body.role-cashier .admin-only{display:none!important;}
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0f172a 0%,#059669 100%);padding:16px;}
+.login-card{width:100%;max-width:400px;background:#fff;border-radius:20px;padding:28px 24px;box-shadow:0 20px 50px rgba(0,0,0,.35);text-align:center;}
+.login-logo{font-size:52px;}
+.login-title{font-size:22px;font-weight:900;color:#0f172a;margin:0;}
+.login-sub{font-size:13px;color:#64748b;margin:4px 0 0 0;}
+.login-badge{display:inline-block;margin:12px 0 16px 0;background:#ecfdf5;color:#059669;font-size:11px;font-weight:800;padding:6px 12px;border-radius:999px;}
+.login-error{background:#fef2f2;color:#dc2626;border:1px solid #fecaca;padding:10px;border-radius:10px;font-size:13px;margin-bottom:12px;}
+.login-label{display:block;text-align:left;font-size:12px;font-weight:700;color:#334155;margin:12px 0 6px 0;}
+.login-input{width:100%;padding:13px 14px;border:2px solid #e2e8f0;border-radius:12px;font-size:15px;outline:none;box-sizing:border-box;background:#f8fafc;}
+.login-input:focus{border-color:#059669;background:#fff;}
+.login-pin{text-align:center;font-size:22px;letter-spacing:12px;font-weight:800;}
+.login-btn{width:100%;margin-top:18px;padding:14px;border:none;border-radius:12px;background:#059669;color:#fff;font-size:16px;font-weight:800;cursor:pointer;}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:999;padding:16px;}
+.modal-card{width:100%;max-width:420px;background:#fff;border-radius:18px;padding:24px;}
+.btn{padding:10px 14px;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer;border:none;}
+.btn-green{background:#059669;color:#fff;} .btn-blue{background:#2563eb;color:#fff;} .btn-red{background:#dc2626;color:#fff;} .btn-gray{background:#e2e8f0;color:#111;}
+.input{width:100%;padding:10px;border:2px solid #e2e8f0;border-radius:10px;font-size:14px;box-sizing:border-box;}
+@media print{ .no-print{display:none!important;} }
 </style>
-<script type="module">
-import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-import {getFirestore,doc,setDoc,getDoc,onSnapshot,collection,addDoc} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
-import {getAuth,signInAnonymously,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-const cfg={apiKey:"AIzaSyDq6t0KZc1v2b5Kk3sQ8vYhZQ1m2n3o4p5",authDomain:"active-care-pharmacy-71ce2.firebaseapp.com",projectId:"active-care-pharmacy-71ce2",storageBucket:"active-care-pharmacy-71ce2.appspot.com",messagingSenderId:"123456789",appId:"1:123456789:web:abc123"};
-try{const app=initializeApp(cfg);const db=getFirestore(app);const auth=getAuth(app);window._fb={db,auth,doc,setDoc,getDoc,onSnapshot,collection,addDoc,signInAnonymously,onAuthStateChanged,signOut};}catch(e){console.log('Firebase init',e)}
-</script></head>
+</head>
 <body>
+
 <!-- LOGIN -->
-<div id="loginPage" class="login-wrap"><div class="login-card"><div class="login-logo">💊</div><h1 id="loginPharmacyName" class="login-title">Active Care Pharmacy</h1><p class="login-sub">Juba, South Sudan</p><p class="login-badge">STAFF LOGIN • PIN ONLY</p><div id="loginError" class="login-error hidden"></div><div style="display:none"><input id="loginEmail"><input id="loginPass" type="password"></div><label class="login-label">Select Staff Member</label><select id="staffSelect" class="login-input"></select><label class="login-label">Shift</label><select id="shiftSelect" class="login-input"><option value="Morning">🌅 Morning Shift</option><option value="Evening">🌇 Evening Shift</option><option value="Night">🌙 Night Shift</option></select><label class="login-label">Enter PIN - 4 Digits</label><input id="staffPin" type="password" inputmode="numeric" maxlength="4" placeholder="• • • •" class="login-input login-pin" autocomplete="off"><button onclick="staffLogin()" class="login-btn">Login →</button><div style="display:flex;justify-content:space-between;margin-top:16px;font-size:11px;color:#94a3b8"><span>Rate: <b id="rateDisplayLogin">5754</b> SSP</span><span>🔒 Secure • Offline Ready</span></div></div></div>
-<!-- FORCE PIN -->
-<div id="forcePinModal" class="modal hidden"><div class="modal-card"><h2 style="color:#dc2626">⚠️ Change Admin PIN Now</h2><p style="font-size:14px;color:#555">First login with default PIN <b>1234</b>. You must set a new PIN.</p><label class="login-label">New Admin PIN</label><input id="forceNewPin" type="password" inputmode="numeric" maxlength="4" class="login-input login-pin"><label class="login-label">Confirm New PIN</label><input id="forceConfirmPin" type="password" inputmode="numeric" maxlength="4" class="login-input login-pin"><button onclick="confirmForcePinChange()" class="login-btn" style="background:#dc2626">Change PIN & Continue →</button></div></div>
-<!-- ODOO PRODUCT MODAL -->
-<div id="addDrugForm" class="modal hidden"><div class="modal-card"><h2 style="font-weight:900;font-size:20px">➕ New Product - Odoo Style</h2><p style="font-size:12px;color:#64748b">Product Card - Fill all fields</p>
-<label class="login-label">Product Name *</label><input id="f_name" class="login-input" placeholder="Panadol Extra">
-<label class="login-label">Generic Name</label><input id="f_generic" class="login-input" placeholder="Paracetamol 500mg">
-<div style="display:flex;gap:10px"><div style="flex:1"><label class="login-label">Barcode</label><input id="f_barcode" class="login-input" placeholder="123456"></div><div style="flex:1"><label class="login-label">Category</label><select id="f_cat" class="login-input"><option>Analgesic</option><option>Antibiotic</option><option>Antimalarial</option><option>Vitamins</option><option>Other</option></select></div></div>
-<div style="display:flex;gap:10px"><div style="flex:1"><label class="login-label">Shelf No * - e.g A1</label><input id="f_shelf" class="login-input" placeholder="A1" maxlength="10"></div><div style="flex:1"><label class="login-label">Lot / Batch</label><input id="f_lot" class="login-input" placeholder="LOT-2026-01"></div></div>
-<div style="display:flex;gap:10px"><div style="flex:1"><label class="login-label">Cost USD</label><input id="f_cost" type="number" step="0.01" class="login-input" placeholder="0.30"></div><div style="flex:1"><label class="login-label">Sale USD</label><input id="f_sale" type="number" step="0.01" class="login-input" placeholder="0.55"></div><div style="flex:1"><label class="login-label">Stock Qty</label><input id="f_stock" type="number" class="login-input" placeholder="100"></div></div>
-<label class="login-label">Expiry Date</label><input id="f_expiry" type="date" class="login-input">
-<label class="login-label">Trade Name</label><input id="f_trade" class="login-input" placeholder="Panadol">
-<label class="login-label">Allergy</label><input id="f_allergy" class="login-input" placeholder="Penicillin">
-<label class="login-label">Interaction</label><input id="f_interaction" class="login-input" placeholder="Warfarin">
-<label class="login-label">Product Image URL (optional)</label><input id="f_image" class="login-input" placeholder="https://...">
-<div style="display:flex;gap:10px;margin-top:16px"><button onclick="saveDrug()" class="login-btn" style="margin:0">Save Product ✅</button><button onclick="document.getElementById('addDrugForm').classList.add('hidden')" class="login-btn" style="margin:0;background:#64748b">Cancel</button></div>
+<div id="loginPage" class="login-wrap">
+  <div class="login-card">
+    <div class="login-logo">💊</div>
+    <h1 id="loginPharmacyName" class="login-title">Active Care Pharmacy</h1>
+    <p class="login-sub">Juba, South Sudan • Pharmacy Management System</p>
+    <span class="login-badge">STAFF LOGIN • PIN ONLY • SECURE</span>
+    <div id="loginError" class="login-error hidden"></div>
+    <div style="display:none"><input id="loginEmail"><input id="loginPass" type="password"></div>
+    <label class="login-label">Select Staff Member</label><select id="staffSelect" class="login-input"></select>
+    <label class="login-label">Shift</label>
+    <select id="shiftSelect" class="login-input"><option value="Morning">Morning Shift</option><option value="Evening">Evening Shift</option><option value="Night">Night Shift</option></select>
+    <label class="login-label">Enter PIN - 4 Digits</label>
+    <input id="staffPin" type="password" inputmode="numeric" maxlength="4" placeholder="••••" class="login-input login-pin" autocomplete="off">
+    <div style="font-size:11px;color:#94a3b8;margin-top:6px;">Default: Admin 1234 • Pharmacist 1111 • Cashier 2222</div>
+    <button onclick="staffLogin()" class="login-btn">Login →</button>
+    <div style="display:flex;justify-content:space-between;margin-top:16px;font-size:11px;color:#94a3b8;"><span>Rate: <b id="rateDisplayLogin">5754</b> SSP</span><span>Offline Ready • Firebase Sync</span></div>
+  </div>
+</div>
+
+<!-- FORCE PIN MODAL -->
+<div id="forcePinModal" class="modal hidden"><div class="modal-card">
+  <h2 style="color:#dc2626;margin:0;">Change Admin PIN Now</h2>
+  <p style="font-size:14px;color:#555;">First login with default PIN 1234. For security, set a new Admin PIN to continue.</p>
+  <label class="login-label">New Admin PIN</label><input id="forceNewPin" type="password" inputmode="numeric" maxlength="4" class="login-input login-pin">
+  <label class="login-label">Confirm New PIN</label><input id="forceConfirmPin" type="password" inputmode="numeric" maxlength="4" class="login-input login-pin">
+  <button onclick="confirmForcePinChange()" class="login-btn" style="background:#dc2626;">Change PIN & Continue →</button>
+  <p style="font-size:12px;color:#999;text-align:center;">You cannot use 1234 again.</p>
 </div></div>
-<!-- WELCOME + RATE MODALS -->
-<div id="welcomeModal" class="modal hidden"><div class="modal-card" style="text-align:center"><h2 id="welcomeName">Welcome</h2><p id="welcomeRole"></p><p id="welcomePharmacy"></p><p>Rate: <b id="welcomeRate"></b> SSP</p><button onclick="closeWelcome()" class="login-btn">Start Work →</button></div></div>
-<div id="rateModal" class="modal hidden"><div class="modal-card"><h3>Update Exchange Rate</h3><p>Current: <b id="rateModalCurrent"></b></p><input id="rateModalInput" type="number" class="login-input" placeholder="New Rate"><button onclick="confirmRateUpdate()" class="login-btn">Update Rate</button></div></div>
-<div id="firebaseSetupModal" class="modal hidden"><div class="modal-card"><h3>Firebase Connected</h3><p>active-care-pharmacy-71ce2</p><button onclick="saveFirebaseConfig()" class="login-btn">OK</button></div></div><div id="app" class="hidden">
-<div style="display:flex;min-height:100vh"><div class="sidebar" style="width:230px;background:#0f172a;color:#fff;padding:18px">
-<h2 id="pharmacyNameDisplay" style="font-weight:900">Active Care Pharmacy</h2><p style="font-size:12px;color:#94a3b8">Rate: <span id="sidebarRate">5754</span> SSP</p><p id="currentUserLabel"></p><p id="currentUserRoleLabel" style="font-size:12px;color:#94a3b8"></p>
-<button onclick="showPage('dashboard')" style="display:block;width:100%;text-align:left;padding:10px;background:none;color:#fff;border:none;cursor:pointer">📊 Dashboard</button>
-<button onclick="showPage('pos')" style="display:block;width:100%;text-align:left;padding:10px;background:none;color:#fff;border:none;cursor:pointer">🛒 POS</button>
-<button onclick="showPage('inventory')" style="display:block;width:100%;text-align:left;padding:10px;background:none;color:#fff;border:none;cursor:pointer">📦 Inventory - Odoo</button>
-<button onclick="showPage('prescriptions')" style="display:block;width:100%;text-align:left;padding:10px;background:none;color:#fff;border:none;cursor:pointer">📋 Prescriptions</button>
-<button onclick="showPage('dictionary')" style="display:block;width:100%;text-align:left;padding:10px;background:none;color:#fff;border:none;cursor:pointer">📖 Dictionary</button>
-<button onclick="showPage('debts')" style="display:block;width:100%;text-align:left;padding:10px;background:none;color:#fff;border:none;cursor:pointer">💳 Debts</button>
-<button onclick="showPage('customers')" style="display:block;width:100%;text-align:left;padding:10px;background:none;color:#fff;border:none;cursor:pointer">👥 Customers</button>
-<button onclick="showPage('purchases')" style="display:block;width:100%;text-align:left;padding:10px;background:none;color:#fff;border:none;cursor:pointer">🚚 Purchases</button>
-<button onclick="showPage('expenses')" style="display:block;width:100%;text-align:left;padding:10px;background:none;color:#fff;border:none;cursor:pointer">💸 Expenses</button>
-<button onclick="showPage('staff')" class="admin-only" style="display:block;width:100%;text-align:left;padding:10px;background:none;color:#fff;border:none;cursor:pointer">👨‍⚕️ Staff</button>
-<button onclick="showPage('reports')" style="display:block;width:100%;text-align:left;padding:10px;background:none;color:#fff;border:none;cursor:pointer">📈 Reports</button>
-<button onclick="showPage('shifts')" style="display:block;width:100%;text-align:left;padding:10px;background:none;color:#fff;border:none;cursor:pointer">🕐 Shifts</button>
-<button onclick="showPage('audit')" class="admin-only" style="display:block;width:100%;text-align:left;padding:10px;background:none;color:#fff;border:none;cursor:pointer">📜 Audit</button>
-<button onclick="showPage('settings')" class="admin-only" style="display:block;width:100%;text-align:left;padding:10px;background:none;color:#fff;border:none;cursor:pointer">⚙️ Settings</button>
-<button onclick="doLogout()" style="display:block;width:100%;margin-top:20px;padding:10px;background:#dc2626;color:#fff;border:none;border-radius:8px;cursor:pointer">Logout</button>
-</div><div style="flex:1;padding:18px">
-<div id="pendingRxAlert" class="hidden" style="background:#fef3c7;padding:10px;border-radius:10px;margin-bottom:12px">⚠️ <span id="pendingRxCount"></span></div>
+
+<!-- WELCOME -->
+<div id="welcomeModal" class="modal hidden"><div class="modal-card" style="text-align:center;">
+  <h2 id="welcomeName">Welcome</h2><p id="welcomeRole"></p><p id="welcomePharmacy"></p><p>Rate: 1 USD = <b id="welcomeRate">5754</b> SSP</p>
+  <button onclick="closeWelcome()" class="login-btn">Continue to Dashboard →</button>
+</div></div>
+
+<!-- RATE MODAL -->
+<div id="rateModal" class="modal hidden"><div class="modal-card">
+  <h3>Update Exchange Rate</h3><p>Current: <b id="rateModalCurrent">5754</b> SSP</p>
+  <input id="rateModalInput" type="number" class="login-input" placeholder="New Rate e.g. 5800">
+  <button onclick="confirmRateUpdate()" class="login-btn">Update Rate</button>
+  <button onclick="document.getElementById('rateModal').classList.add('hidden')" class="btn btn-gray" style="width:100%;margin-top:8px;">Cancel</button>
+</div></div>
+
+<!-- FIREBASE SETUP -->
+<div id="firebaseSetupModal" class="modal hidden"><div class="modal-card">
+  <h3>Firebase Connected</h3><p style="font-size:13px;">Project: active-care-pharmacy-71ce2<br>Status: Anonymous Auth + Firestore Sync</p>
+  <button onclick="testFirebase()" class="btn btn-green" style="width:100%;">Test Connection</button>
+  <button onclick="document.getElementById('firebaseSetupModal').classList.add('hidden')" class="btn btn-gray" style="width:100%;margin-top:8px;">Close</button>
+</div></div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, setDoc, getDoc, collection, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth, signInAnonymously, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+const firebaseConfig = {
+  apiKey: "AIzaSyD0j6mn0PEaUvBgsVkE5Xr0Xzr5hXZ-4lQ",
+  authDomain: "active-care-pharmacy-71ce2.firebaseapp.com",
+  projectId: "active-care-pharmacy-71ce2",
+  storageBucket: "active-care-pharmacy-71ce2.firebasestorage.app",
+  messagingSenderId: "860436415161",
+  appId: "1:860436415161:web:6aaa1ae3bdaec6c1559168"
+};
+try{
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const auth = getAuth(app);
+  window._fb = { db, auth, doc, setDoc, getDoc, collection, addDoc, onSnapshot, signInAnonymously, onAuthStateChanged, signOut };
+  console.log("Firebase Ready");
+}catch(e){ console.log("Firebase config missing - running offline", e); }
+</script>
+<div id="app" class="hidden">
+<header class="no-print bg-white shadow p-3 flex justify-between items-center sticky top-0 z-10">
+  <div><b id="pharmacyNameDisplay">Active Care Pharmacy</b> • <span id="currentUserLabel">Admin</span> • <span id="currentUserRoleLabel">Admin</span> • Rate: <b id="sidebarRate">5754</b> SSP • <span id="syncText">Offline Ready</span></div>
+  <div class="flex gap-2"><button onclick="openRateUpdate()" class="btn btn-blue">Update Rate</button><button onclick="manualSync()" class="btn btn-gray">Sync</button><button onclick="exportAll()" class="btn btn-gray">Backup</button><button onclick="doLogout()" class="btn btn-red">Logout</button></div>
+</header>
+<div class="flex">
+<aside class="no-print w-48 bg-slate-900 text-white min-h-screen p-3 space-y-1">
+  <button onclick="showPage('dashboard')" class="block w-full text-left p-2 hover:bg-slate-700 rounded">Dashboard</button>
+  <button onclick="showPage('pos')" class="block w-full text-left p-2 hover:bg-slate-700 rounded">POS - Sales</button>
+  <button onclick="showPage('inventory')" class="block w-full text-left p-2 hover:bg-slate-700 rounded">Inventory</button>
+  <button onclick="showPage('prescriptions')" class="block w-full text-left p-2 hover:bg-slate-700 rounded">Prescriptions</button>
+  <button onclick="showPage('dictionary')" class="block w-full text-left p-2 hover:bg-slate-700 rounded">Drug Dictionary</button>
+  <button onclick="showPage('customers')" class="block w-full text-left p-2 hover:bg-slate-700 rounded">Customers & Debts</button>
+  <button onclick="showPage('purchases')" class="block w-full text-left p-2 hover:bg-slate-700 rounded">Purchases & Suppliers</button>
+  <button onclick="showPage('expenses')" class="block w-full text-left p-2 hover:bg-slate-700 rounded">Expenses</button>
+  <button onclick="showPage('reports')" class="block w-full text-left p-2 hover:bg-slate-700 rounded">Reports</button>
+  <button onclick="showPage('staff')" class="block w-full text-left p-2 hover:bg-slate-700 rounded admin-only">Staff & Audit</button>
+  <button onclick="showPage('shifts')" class="block w-full text-left p-2 hover:bg-slate-700 rounded">Shifts</button>
+  <button onclick="showPage('settings')" class="block w-full text-left p-2 hover:bg-slate-700 rounded admin-only">Settings</button>
+</aside>
+<main class="flex-1 p-4">
+
 <!-- DASHBOARD -->
-<div id="page-dashboard" class="page"><h1 style="font-size:24px;font-weight:900">Dashboard</h1><p>Rate: <span id="dashRate"></span> SSP | <span id="syncText">Firebase - Synced</span></p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:12px 0"><div class="card"><p>Sales</p><b id="statSales"></b><p id="statSalesUSD"></p></div><div class="card"><p>Profit</p><b id="statProfit"></b></div><div class="card"><p>Debts</p><b id="statDebts"></b></div><div class="card"><p>Cash</p><b id="statCash"></b><p id="statCashUSD"></p></div><div class="card"><p>Expenses</p><b id="statExpenses"></b></div><div class="card"><p>Net Profit</p><b id="statNetProfit"></b></div><div class="card" style="background:#fef2f2"><p>Alerts</p><b id="statAlert"></b></div></div><div class="card"><b>Recent Sales</b><div id="recentSales"></div></div><div class="card" style="margin-top:12px"><b>Top Selling</b><div id="topSelling"></div><div id="expiringSoon" style="margin-top:10px"></div><div id="alertsBox" style="margin-top:10px"></div></div><div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button onclick="manualSync()" class="login-btn" style="width:auto;padding:10px 16px">Sync 🔄</button><button onclick="exportAll()" class="login-btn" style="width:auto;padding:10px 16px;background:#0f172a">Backup 📥</button><button onclick="openRateUpdate()" class="login-btn" style="width:auto;padding:10px 16px;background:#f59e0b">Rate 💱</button></div></div>
+<div id="page-dashboard" class="page">
+  <div id="pendingRxAlert" class="hidden bg-amber-100 border border-amber-300 p-3 rounded mb-3"><b id="pendingRxCount"></b> <button onclick="showPage('prescriptions')" class="btn btn-blue">Review</button></div>
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+    <div class="card"><p class="text-xs text-slate-400">Total Sales</p><b id="statSales">0 SSP</b><p class="text-xs" id="statSalesUSD"></p></div>
+    <div class="card"><p class="text-xs text-slate-400">Net Profit</p><b id="statProfit">0 SSP</b><p class="text-xs" id="statNetProfit"></p></div>
+    <div class="card"><p class="text-xs text-slate-400">Debts to Collect</p><b id="statDebts">0 SSP</b></div>
+    <div class="card"><p class="text-xs text-slate-400">Cash Balance</p><b id="statCash">0 SSP</b><p class="text-xs" id="statCashUSD"></p></div>
+  </div>
+  <div class="grid md:grid-cols-2 gap-3 mt-3">
+    <div class="card"><b>Recent Sales</b><div id="recentSales"></div></div>
+    <div class="card"><b>Top Medicines</b><div id="topSelling"></div><div id="expiringSoon" class="mt-2"></div><div id="alertsBox" class="mt-2 text-sm"></div><p class="text-xs mt-2">Alerts: <b id="statAlert">0</b> • Rate: <b id="dashRate">5754</b> SSP • Expenses: <b id="statExpenses">0</b></p></div>
+  </div>
+</div>
+
 <!-- POS -->
-<div id="page-pos" class="page hidden"><h1 style="font-size:24px;font-weight:900">POS - Rate <span id="posRate"></span></h1><input id="posSearch" oninput="renderPOS()" placeholder="Search Name / Generic / Barcode / Shelf e.g A1" class="login-input" style="margin:10px 0"><div style="display:grid;grid-template-columns:1fr 320px;gap:14px"><div><div id="productGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px"></div></div><div><div class="card"><label>Customer</label><select id="posCustomer" class="login-input"></select><label>Allergy</label><input id="patientAllergyInput" class="login-input" placeholder="e.g Penicillin"><label>Current Meds</label><input id="patientMedsInput" class="login-input" placeholder="e.g Warfarin"><button onclick="checkAllergyInteraction()" class="login-btn" style="background:#f59e0b">Check Allergy ⚠️</button><div id="allergyWarningBox" class="hidden" style="background:#fef2f2;padding:10px;border-radius:10px;margin-top:10px"><p id="allergyWarningText"></p><button onclick="confirmRiskySale()" class="login-btn" style="background:#dc2626">Pharmacist Confirm</button><button onclick="cancelRiskySale()" class="login-btn" style="background:#64748b">Cancel Sale</button></div><h3 style="margin-top:14px">Cart</h3><div id="cartList"></div><label>Discount %</label><input id="discountInput" type="number" value="0" oninput="renderCart()" class="login-input"><label>Tax %</label><input id="taxInput" type="number" value="0" oninput="renderCart()" class="login-input"><p>Subtotal: <b id="cartSubtotal"></b></p><p>Discount: <b id="cartDiscount"></b></p><p>Tax: <b id="cartTax"></b></p><p style="font-size:20px">Total: <b id="cartTotal"></b> (<span id="cartTotalUSD"></span>)</p><button onclick="checkout('cash')" class="login-btn">Cash 💵</button><button onclick="checkout('debt')" class="login-btn" style="background:#f59e0b">Debt 💳</button><button onclick="sendToPharmacist()" class="login-btn" style="background:#0f172a">Send to Pharmacist 📋</button><button onclick="printReceipt()" class="login-btn" style="background:#64748b">Print 🖨️</button><div id="receiptArea" class="hidden" style="margin-top:12px"><div id="receiptContent" class="card"></div></div></div></div></div></div>
-<!-- INVENTORY ODOO -->
-<div id="page-inventory" class="page hidden"><h1 style="font-size:24px;font-weight:900">Inventory - Odoo Style</h1><div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button onclick="openAddDrug()" class="login-btn" style="width:auto;padding:10px 16px">+ New Product</button><input id="invSearch" oninput="renderAll()" placeholder="Search Name / Barcode / Shelf" class="login-input" style="flex:1"><label style="font-size:12px">Filter Shelf</label><select id="shelfFilter" onchange="renderAll()" class="login-input" style="width:120px"><option value="">All Shelves</option><option value="A1">A1</option><option value="A2">A2</option><option value="B1">B1</option><option value="B2">B2</option><option value="C1">C1</option></select></div><div id="inventoryTable" class="card" style="overflow:auto"></div><div style="margin-top:10px"><label>Exchange Rate</label><input id="exchangeRateInput" type="number" class="login-input" style="width:160px"><button onclick="updateExchangeRate()" class="login-btn" style="width:auto;padding:10px 16px">Update Rate</button><p>History: <span id="rateHistoryLabel"></span> | Last: <span id="rateLastChanged"></span></p></div></div><div id="page-prescriptions" class="page hidden"><h1 style="font-weight:900;font-size:22px">Prescriptions</h1><div class="card"><input id="rxPatient" placeholder="Patient" class="login-input"><input id="rxDoctor" placeholder="Doctor" class="login-input"><input id="rxMedicine" placeholder="Medicine" class="login-input"><button onclick="addPrescription()" class="login-btn">Add Prescription</button></div><div id="prescriptionsTable" class="card" style="margin-top:12px"></div></div>
-<div id="page-dictionary" class="page hidden"><h1 style="font-weight:900;font-size:22px">Drug Dictionary</h1><p>Total: <span id="dictTotal"></span> | High Allergy: <span id="dictAllergyCount"></span></p><input id="dictSearch" oninput="renderDictionary()" placeholder="Search Drug" class="login-input"><button onclick="addDictionaryEntry()" class="login-btn" style="width:auto;margin-top:8px">+ Add Entry</button><div id="dictionaryTable" class="card" style="margin-top:12px"></div></div>
-<div id="page-debts" class="page hidden"><h1 style="font-weight:900;font-size:22px">Debts</h1><div id="debtsTable" class="card"></div></div>
-<div id="page-customers" class="page hidden"><h1 style="font-weight:900;font-size:22px">Customers</h1><button onclick="addCustomer()" class="login-btn" style="width:auto">+ Add Customer</button><div id="customersTable" class="card" style="margin-top:12px"></div></div>
-<div id="page-purchases" class="page hidden"><h1 style="font-weight:900;font-size:22px">Purchases</h1><div class="card"><label>Drug</label><select id="purDrug" class="login-input"></select><label>Supplier</label><select id="purSupplier" class="login-input"></select><label>Qty</label><input id="purQty" type="number" class="login-input"><label>Cost USD</label><input id="purCost" type="number" step="0.01" class="login-input"><button onclick="addPurchase()" class="login-btn">Add Purchase</button></div><div id="purchasesTable" class="card" style="margin-top:12px"></div><button onclick="addSupplier()" class="login-btn" style="width:auto;margin-top:10px">+ Add Supplier</button><div id="suppliersTable" class="card" style="margin-top:10px"></div></div>
-<div id="page-expenses" class="page hidden"><h1 style="font-weight:900;font-size:22px">Expenses</h1><button onclick="addExpense()" class="login-btn" style="width:auto">+ Add Expense</button><div id="expensesTable" class="card" style="margin-top:12px"></div></div>
-<div id="page-staff" class="page hidden"><h1 style="font-weight:900;font-size:22px">Staff</h1><button onclick="addStaff()" class="login-btn" style="width:auto">+ Add Staff</button><button onclick="changePin()" class="login-btn" style="width:auto;background:#f59e0b">Change Admin PIN</button><div id="staffTable" class="card" style="margin-top:12px"></div><div class="card" style="margin-top:12px"><h3>Announcements</h3><input id="annTitle" placeholder="Title" class="login-input"><input id="annPdf" type="file" accept="application/pdf" class="login-input"><button onclick="addAnnouncement()" class="login-btn">Upload Announcement</button><div id="announcementsTable" style="margin-top:10px"></div></div></div>
-<div id="page-reports" class="page hidden"><h1 style="font-weight:900;font-size:22px">Reports</h1><div style="display:flex;gap:8px;flex-wrap:wrap"><button onclick="showReport('balance')" class="login-btn" style="width:auto">Balance Sheet</button><button onclick="showReport('receipts')" class="login-btn" style="width:auto">Receipts & Payments</button><button onclick="showReport('cashflow')" class="login-btn" style="width:auto">Cashflows</button><button onclick="showReport('equity')" class="login-btn" style="width:auto">Equity</button><button onclick="printReceipt()" class="login-btn" style="width:auto;background:#64748b">Print Report 🖨️</button></div><div id="reportContent" class="card print-area" style="margin-top:12px"></div></div>
-<div id="page-shifts" class="page hidden"><h1 style="font-weight:900;font-size:22px">Shifts - Rate <span id="shiftRate"></span></h1><div class="card"><label>Cash Counted SSP</label><input id="shiftCashCounted" type="number" class="login-input"><label>Note</label><input id="shiftNote" class="login-input"><button onclick="closeShift()" class="login-btn">Close Shift</button></div><div id="shiftsTable" class="card" style="margin-top:12px"></div></div>
-<div id="page-audit" class="page hidden"><h1 style="font-weight:900;font-size:22px">Audit Log</h1><div id="auditTable" class="card"></div></div>
-<div id="page-settings" class="page hidden"><h1 style="font-weight:900;font-size:22px">Settings</h1><div class="card"><button onclick="openFirebaseSetup()" class="login-btn" style="width:auto">Firebase Setup</button><button onclick="testFirebase()" class="login-btn" style="width:auto;background:#0f172a">Test Firebase</button><label style="margin-top:12px;display:block">Import Backup</label><input type="file" onchange="importBackup(event)" class="login-input"><button onclick="importMedicinesFile(event)" class="login-btn" style="width:auto;background:#64748b">Import Medicines CSV</button></div></div>
-</div></div></div><script>
+<div id="page-pos" class="page hidden">
+  <div class="grid md:grid-cols-3 gap-3">
+    <div class="md:col-span-2 card">
+      <input id="posSearch" oninput="renderPOS()" class="input" placeholder="Search medicine / barcode...">
+      <div class="flex gap-2 mt-2"><input id="patientAllergyInput" class="input" placeholder="Patient Allergy e.g. Penicillin"><input id="patientMedsInput" class="input" placeholder="Current Medicine e.g. Warfarin"><button onclick="checkAllergyInteraction()" class="btn btn-blue">Check Safety</button></div>
+      <div id="allergyWarningBox" class="hidden bg-red-50 border border-red-300 p-3 rounded mt-2"><b class="text-red-600">WARNING:</b> <span id="allergyWarningText"></span><div class="mt-2 flex gap-2"><button onclick="confirmRiskySale()" class="btn btn-red">Pharmacist Confirm</button><button onclick="cancelRiskySale()" class="btn btn-gray">Cancel Sale</button></div></div>
+      <div id="productGrid" class="grid grid-cols-2 md:grid-cols-3 gap-2 mt-3"></div>
+      <p class="text-xs mt-2">Rate: <b id="posRate">5754</b> SSP</p>
+    </div>
+    <div class="card">
+      <label>Customer</label><select id="posCustomer" class="input"></select>
+      <div id="cartList" class="mt-3 text-sm"></div>
+      <div class="flex gap-2 mt-2"><input id="discountInput" type="number" value="0" class="input" placeholder="Discount %" oninput="renderCart()"><input id="taxInput" type="number" value="0" class="input" placeholder="Tax %" oninput="renderCart()"></div>
+      <div class="mt-3 text-sm"><div class="flex justify-between"><span>Subtotal</span><b id="cartSubtotal">0 SSP</b></div><div class="flex justify-between"><span>Discount</span><b id="cartDiscount">0 SSP</b></div><div class="flex justify-between"><span>Tax</span><b id="cartTax">0 SSP</b></div><div class="flex justify-between text-lg"><span>Total</span><b id="cartTotal">0 SSP</b></div><div class="text-xs" id="cartTotalUSD"></div></div>
+      <div class="grid grid-cols-2 gap-2 mt-3"><button onclick="checkout('cash')" class="btn btn-green">Cash Payment</button><button onclick="checkout('debt')" class="btn btn-blue">Save as Debt</button><button onclick="sendToPharmacist()" class="btn btn-gray">Send to Pharmacist</button><button onclick="printReceipt()" class="btn btn-gray">Print Receipt</button></div>
+      <div id="receiptArea" class="hidden mt-3 border p-3 rounded"><div id="receiptContent"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- INVENTORY -->
+<div id="page-inventory" class="page hidden"><div class="card">
+  <div class="flex gap-2"><input id="invSearch" oninput="renderAll()" class="input" placeholder="Search inventory..."><button onclick="openAddDrug()" class="btn btn-green">+ Add Medicine</button><label class="btn btn-gray cursor-pointer">Import Backup<input type="file" class="hidden" onchange="importBackup(event)"></label></div>
+  <div id="addDrugForm" class="hidden mt-3 grid md:grid-cols-3 gap-2">
+    <input id="f_name" class="input" placeholder="Medicine Name *"><input id="f_trade" class="input" placeholder="Trade Name"><input id="f_generic" class="input" placeholder="Generic"><input id="f_barcode" class="input" placeholder="Barcode"><input id="f_cat" class="input" placeholder="Category"><input id="f_cost" type="number" step="0.01" class="input" placeholder="Cost USD"><input id="f_sale" type="number" step="0.01" class="input" placeholder="Sale USD"><input id="f_stock" type="number" class="input" placeholder="Stock"><input id="f_expiry" type="date" class="input"><input id="f_allergy" class="input" placeholder="Allergy"><input id="f_interaction" class="input" placeholder="Interaction"><button onclick="saveDrug()" class="btn btn-green">Save Medicine</button>
+  </div>
+  <div id="inventoryTable" class="mt-3 overflow-x-auto"></div>
+</div></div>
+
+<!-- PRESCRIPTIONS -->
+<div id="page-prescriptions" class="page hidden"><div class="card">
+  <div class="grid md:grid-cols-3 gap-2"><input id="rxPatient" class="input" placeholder="Patient Name"><input id="rxDoctor" class="input" placeholder="Doctor Name"><input id="rxMedicine" class="input" placeholder="Medicine"><button onclick="addPrescription()" class="btn btn-green">Add Prescription</button></div>
+  <div id="prescriptionsTable" class="mt-3"></div>
+</div></div>
+
+<!-- DICTIONARY -->
+<div id="page-dictionary" class="page hidden"><div class="card">
+  <div class="flex gap-2"><input id="dictSearch" oninput="renderDictionary()" class="input" placeholder="Search drug info..."><button onclick="addDictionaryEntry()" class="btn btn-green">+ Add Info</button></div>
+  <p class="text-xs mt-2">Total: <b id="dictTotal">0</b> • High Allergy: <b id="dictAllergyCount">0</b></p>
+  <div id="dictionaryTable" class="mt-2"></div>
+</div></div>
+
+<!-- CUSTOMERS -->
+<div id="page-customers" class="page hidden"><div class="card">
+  <button onclick="addCustomer()" class="btn btn-green">+ Add Customer</button>
+  <h3 class="mt-3 font-bold">Customers</h3><div id="customersTable"></div>
+  <h3 class="mt-3 font-bold">Debts</h3><div id="debtsTable"></div>
+</div></div>
+
+<!-- PURCHASES -->
+<div id="page-purchases" class="page hidden"><div class="card">
+  <div class="grid md:grid-cols-4 gap-2"><select id="purDrug" class="input"></select><select id="purSupplier" class="input"></select><input id="purQty" type="number" class="input" placeholder="Qty"><input id="purCost" type="number" step="0.01" class="input" placeholder="Cost USD"><button onclick="addPurchase()" class="btn btn-green">Add Purchase</button><button onclick="addSupplier()" class="btn btn-blue">+ Supplier</button></div>
+  <div id="suppliersTable" class="mt-3"></div><div id="purchasesTable" class="mt-2"></div>
+</div></div>
+
+<!-- EXPENSES -->
+<div id="page-expenses" class="page hidden"><div class="card"><button onclick="addExpense()" class="btn btn-green">+ Add Expense</button><div id="expensesTable" class="mt-3"></div></div></div>
+
+<!-- REPORTS -->
+<div id="page-reports" class="page hidden"><div class="card">
+  <div class="flex gap-2 flex-wrap"><button onclick="showReport('balance')" class="btn btn-blue">Balance Sheet</button><button onclick="showReport('receipts')" class="btn btn-blue">Receipts & Payments</button><button onclick="showReport('cashflow')" class="btn btn-blue">Cashflows</button><button onclick="showReport('equity')" class="btn btn-blue">Changes in Equity</button><button onclick="printReceipt()" class="btn btn-gray">Print Report</button></div>
+  <div id="reportContent" class="mt-3 print-area"></div>
+</div></div>
+
+<!-- STAFF -->
+<div id="page-staff" class="page hidden"><div class="card">
+  <button onclick="addStaff()" class="btn btn-green">+ Add Staff</button><button onclick="changePin()" class="btn btn-blue">Change Admin PIN</button><button onclick="openFirebaseSetup()" class="btn btn-gray">Firebase Setup</button>
+  <div id="staffTable" class="mt-3"></div>
+  <h3 class="mt-4 font-bold">Audit Log</h3><div id="auditTable" class="mt-2 text-sm"></div>
+  <h3 class="mt-4 font-bold">Announcements</h3><div class="flex gap-2 mt-2"><input id="annTitle" class="input" placeholder="Announcement Title"><input id="annPdf" type="file" accept="application/pdf" class="input"><button onclick="addAnnouncement()" class="btn btn-green">Upload</button></div><div id="announcementsTable" class="mt-2"></div>
+</div></div>
+
+<!-- SHIFTS -->
+<div id="page-shifts" class="page hidden"><div class="card">
+  <p>Current Shift: <b id="shiftRate">5754</b> SSP Rate</p>
+  <div class="grid md:grid-cols-2 gap-2"><input id="shiftCashCounted" type="number" class="input" placeholder="Cash Counted SSP"><input id="shiftNote" class="input" placeholder="Shift Note"><button onclick="closeShift()" class="btn btn-green">Close Shift</button></div>
+  <div id="shiftsTable" class="mt-3"></div>
+</div></div>
+
+<!-- SETTINGS -->
+<div id="page-settings" class="page hidden"><div class="card">
+  <label>Exchange Rate (1 USD = ? SSP)</label><div class="flex gap-2 mt-1"><input id="exchangeRateInput" type="number" class="input"><button onclick="updateExchangeRate()" class="btn btn-green">Update Rate</button></div>
+  <p class="text-xs mt-2">Last Changed: <span id="rateLastChanged">-</span> • History: <span id="rateHistoryLabel"></span></p>
+  <div class="mt-4"><label>Upload Staff Photo</label><input type="file" accept="image/*" class="input" onchange="uploadStaffPhoto(event)"></div>
+</div></div>
+
+</main></div></div>
+<script>
 /* ============ ODU V11.2 - PIN ONLY - ENGLISH - PART 4A ============ */
 function escapeHtml(s){ if(s==null) return ''; return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
 async function hashPin(pin){ try{ const buf=await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(pin)+'odu-salt-v11')); return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join(''); }catch(e){ return 'hash-'+String(pin); } }
@@ -210,7 +355,8 @@ function saveDrug(){
   state.drugs.push(d); logAudit('ADD DRUG',d.name); save(); renderAll(); alert('Saved'); document.getElementById('addDrugForm').classList.add('hidden');
 }
 function editDrug(id){ let d=state.drugs.find(x=>x.id===id); if(!d) return; let ns=prompt('New Sale USD',d.sale); if(ns!==null){ let v=parseFloat(ns); if(!isNaN(v)&&v>=0) d.sale=v; } let nk=prompt('New Stock',d.stock); if(nk!==null){ let v=parseInt(nk); if(!isNaN(v)&&v>=0) d.stock=v; } logAudit('EDIT DRUG',d.name); save(); renderAll(); }
-function deleteDrug(id){ if(currentRole!=='Admin') return alert('Only Admin can delete'); if(!confirm('Delete this medicine?')) return; state.drugs=state.drugs.filter(x=>x.id!==id); logAudit('DELETE DRUG',id); save(); renderAll(); }const ALLERGY_FAMILY={ 'penicillin':['penicillin','amoxicillin','ampicillin','cloxacillin','augmentin'], 'sulfa':['sulfa','sulfamethoxazole','co-trimoxazole','septrin'], 'aspirin':['aspirin','ibuprofen','diclofenac','nsaid'] };
+function deleteDrug(id){ if(currentRole!=='Admin') return alert('Only Admin can delete'); if(!confirm('Delete this medicine?')) return; state.drugs=state.drugs.filter(x=>x.id!==id); logAudit('DELETE DRUG',id); save(); renderAll(); }
+  const ALLERGY_FAMILY={ 'penicillin':['penicillin','amoxicillin','ampicillin','cloxacillin','augmentin'], 'sulfa':['sulfa','sulfamethoxazole','co-trimoxazole','septrin'], 'aspirin':['aspirin','ibuprofen','diclofenac','nsaid'] };
 function allergyMatches(patientAllergy, drugAllergy){
   let pa=patientAllergy.toLowerCase(); let da=(drugAllergy||'').toLowerCase();
   if(!pa||!da) return false; if(da.includes(pa)||pa.includes(da)) return true;
