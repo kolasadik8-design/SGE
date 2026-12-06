@@ -4,98 +4,100 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Active Care Pharmacy - ODU</title>
-<link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#059669">
-<link rel="stylesheet" href="./print.css" media="print">
 <script src="https://cdn.tailwindcss.com"></script>
+
+<!-- PWA + CSS Links - READY -->
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#0f3d2e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<link rel="stylesheet" href="./print.css">
+
 <style>
-body{font-family:'Segoe UI',Arial,sans-serif;background:#f1f5f9;}
-.card{background:#fff;border-radius:14px;padding:14px;box-shadow:0 2px 8px rgba(0,0,0,.06);}
-.page.hidden,.hidden{display:none!important;}
-body.role-cashier .admin-only{display:none!important;}
-.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0f172a 0%,#059669 100%);padding:16px;}
-.login-card{width:100%;max-width:400px;background:#fff;border-radius:20px;padding:28px 24px;box-shadow:0 20px 50px rgba(0,0,0,.35);text-align:center;}
-.login-logo{font-size:52px;}
-.login-title{font-size:22px;font-weight:900;color:#0f172a;margin:0;}
-.login-sub{font-size:13px;color:#64748b;margin:4px 0 0 0;}
-.login-badge{display:inline-block;margin:12px 0 16px 0;background:#ecfdf5;color:#059669;font-size:11px;font-weight:800;padding:6px 12px;border-radius:999px;}
-.login-error{background:#fef2f2;color:#dc2626;border:1px solid #fecaca;padding:10px;border-radius:10px;font-size:13px;margin-bottom:12px;}
-.login-label{display:block;text-align:left;font-size:12px;font-weight:700;color:#334155;margin:12px 0 6px 0;}
-.login-input{width:100%;padding:13px 14px;border:2px solid #e2e8f0;border-radius:12px;font-size:15px;outline:none;box-sizing:border-box;background:#f8fafc;}
-.login-input:focus{border-color:#059669;background:#fff;}
-.login-pin{text-align:center;font-size:22px;letter-spacing:12px;font-weight:800;}
-.login-btn{width:100%;margin-top:18px;padding:14px;border:none;border-radius:12px;background:#059669;color:#fff;font-size:16px;font-weight:800;cursor:pointer;}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:999;padding:16px;}
-.modal-card{width:100%;max-width:420px;background:#fff;border-radius:18px;padding:24px;}
-.btn{padding:10px 14px;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer;border:none;}
-.btn-green{background:#059669;color:#fff;} .btn-blue{background:#2563eb;color:#fff;} .btn-red{background:#dc2626;color:#fff;} .btn-gray{background:#e2e8f0;color:#111;}
-.input{width:100%;padding:10px;border:2px solid #e2e8f0;border-radius:10px;font-size:14px;box-sizing:border-box;}
-@media print{ .no-print{display:none!important;} }
+  body { font-family: Inter, system-ui, sans-serif; background: #f1f5f9; }
+  .card { background: #fff; border-radius: 12px; padding: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .page { min-height: 60vh; }
+  .hidden { display: none !important; }
+  body.role-cashier .admin-only { display: none !important; }
+  body.role-cashier .cashier-hide { display: none !important; }
+  #loginPage { background: linear-gradient(135deg, #0f3d2e, #1e293b); min-height: 100vh; }
+  @media print {
+    body * { visibility: hidden; }
+    #receiptArea, #receiptArea * { visibility: visible; }
+    #receiptArea { position: absolute; left: 0; top: 0; width: 100%; }
+    .no-print, nav, aside, button { display: none !important; }
+    .print-header { text-align: center; }
+    .print-total { font-weight: 900; font-size: 18px; border-top: 2px dashed #000; padding-top: 6px; }
+  }
 </style>
 </head>
 <body>
 
-<!-- LOGIN -->
-<div id="loginPage" class="login-wrap">
-  <div class="login-card">
-    <div class="login-logo">💊</div>
-    <h1 id="loginPharmacyName" class="login-title">Active Care Pharmacy</h1>
-    <p class="login-sub">Juba, South Sudan • Pharmacy Management System</p>
-    <span class="login-badge">STAFF LOGIN • PIN ONLY • SECURE</span>
-    <div id="loginError" class="login-error hidden"></div>
-    <div style="display:none"><input id="loginEmail"><input id="loginPass" type="password"></div>
-    <label class="login-label">Select Staff Member</label><select id="staffSelect" class="login-input"></select>
-    <label class="login-label">Shift</label>
-    <select id="shiftSelect" class="login-input"><option value="Morning">Morning Shift</option><option value="Evening">Evening Shift</option><option value="Night">Night Shift</option></select>
-    <label class="login-label">Enter PIN - 4 Digits</label>
-    <input id="staffPin" type="password" inputmode="numeric" maxlength="4" placeholder="••••" class="login-input login-pin" autocomplete="off">
-    <div style="font-size:11px;color:#94a3b8;margin-top:6px;">Default: Admin 1234 • Pharmacist 1111 • Cashier 2222</div>
-    <button onclick="staffLogin()" class="login-btn">Login →</button>
-    <div style="display:flex;justify-content:space-between;margin-top:16px;font-size:11px;color:#94a3b8;"><span>Rate: <b id="rateDisplayLogin">5754</b> SSP</span><span>Offline Ready • Firebase Sync</span></div>
+<!-- LOGIN PAGE -->
+<div id="loginPage" class="flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6">
+    <div class="text-center">
+      <div class="text-4xl">💊</div>
+      <h1 id="loginPharmacyName" class="text-2xl font-black text-emerald-800">Active Care Pharmacy</h1>
+      <p class="text-slate-500 text-sm">Juba, South Sudan</p>
+      <p class="mt-2 bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full inline-block">STAFF LOGIN - PIN ONLY</p>
+      <h2 id="loginTitle" class="font-bold mt-3">Staff Login - PIN Only</h2>
+    </div>
+    <div class="mt-4">
+      <label class="text-sm font-bold">Staff Member</label>
+      <select id="staffSelect" class="w-full border rounded-lg p-3 mt-1"><option value="">Select Staff Member</option></select>
+    </div>
+    <div class="mt-3">
+      <label class="text-sm font-bold">Shift</label>
+      <select id="shiftSelect" class="w-full border rounded-lg p-3 mt-1"><option>Morning</option><option>Evening</option><option>Night</option></select>
+    </div>
+    <div class="mt-3">
+      <label class="text-sm font-bold">PIN - 4 Digits</label>
+      <input id="staffPin" type="password" maxlength="4" inputmode="numeric" placeholder="••••" class="w-full border rounded-lg p-3 mt-1 text-center text-2xl tracking-widest">
+    </div>
+    <div class="hidden"><input id="loginEmail"><input id="loginPass"></div>
+    <p id="loginError" class="hidden text-red-600 text-sm font-bold mt-2"></p>
+    <button onclick="staffLogin()" class="w-full bg-emerald-700 text-white font-bold py-3 rounded-xl mt-4">Login</button>
+    <p class="text-center text-xs text-slate-400 mt-3">Rate: <span id="rateDisplayLogin">5754</span> SSP | <span id="syncText">Firebase - Ready</span></p>
   </div>
 </div>
 
-<!-- FORCE PIN MODAL -->
-<div id="forcePinModal" class="modal hidden"><div class="modal-card">
-  <h2 style="color:#dc2626;margin:0;">Change Admin PIN Now</h2>
-  <p style="font-size:14px;color:#555;">First login with default PIN 1234. For security, set a new Admin PIN to continue.</p>
-  <label class="login-label">New Admin PIN</label><input id="forceNewPin" type="password" inputmode="numeric" maxlength="4" class="login-input login-pin">
-  <label class="login-label">Confirm New PIN</label><input id="forceConfirmPin" type="password" inputmode="numeric" maxlength="4" class="login-input login-pin">
-  <button onclick="confirmForcePinChange()" class="login-btn" style="background:#dc2626;">Change PIN & Continue →</button>
-  <p style="font-size:12px;color:#999;text-align:center;">You cannot use 1234 again.</p>
-</div></div>
-
-<!-- WELCOME -->
-<div id="welcomeModal" class="modal hidden"><div class="modal-card" style="text-align:center;">
-  <h2 id="welcomeName">Welcome</h2><p id="welcomeRole"></p><p id="welcomePharmacy"></p><p>Rate: 1 USD = <b id="welcomeRate">5754</b> SSP</p>
-  <button onclick="closeWelcome()" class="login-btn">Continue to Dashboard →</button>
-</div></div>
-
-<!-- RATE MODAL -->
-<div id="rateModal" class="modal hidden"><div class="modal-card">
-  <h3>Update Exchange Rate</h3><p>Current: <b id="rateModalCurrent">5754</b> SSP</p>
-  <input id="rateModalInput" type="number" class="login-input" placeholder="New Rate e.g. 5800">
-  <button onclick="confirmRateUpdate()" class="login-btn">Update Rate</button>
-  <button onclick="document.getElementById('rateModal').classList.add('hidden')" class="btn btn-gray" style="width:100%;margin-top:8px;">Cancel</button>
-</div></div>
-
-<!-- FIREBASE SETUP -->
-<div id="firebaseSetupModal" class="modal hidden"><div class="modal-card">
-  <h3>Firebase Connected</h3><p style="font-size:13px;">Project: active-care-pharmacy-71ce2<br>Status: Anonymous Auth + Firestore Sync</p>
-  <button onclick="testFirebase()" class="btn btn-green" style="width:100%;">Test Connection</button>
-  <button onclick="document.getElementById('firebaseSetupModal').classList.add('hidden')" class="btn btn-gray" style="width:100%;margin-top:8px;">Close</button>
-</div></div>
-<script type="module">
+<!-- APP -->
+<div id="app" class="hidden">
+  <header class="bg-emerald-800 text-white p-3 flex justify-between items-center no-print">
+    <div><b id="pharmacyNameDisplay">Active Care Pharmacy</b> <span class="text-xs opacity-70">| Rate: <span id="sidebarRate">5754</span> SSP</span></div>
+    <div class="text-sm"><span id="currentUserLabel"></span> - <span id="currentUserRoleLabel"></span> <button onclick="doLogout()" class="bg-red-600 px-3 py-1 rounded ml-2">Logout</button></div>
+  </header>
+  <nav class="bg-white shadow p-2 flex gap-2 overflow-x-auto no-print">
+    <button onclick="showPage('dashboard')" class="bg-slate-100 px-3 py-1 rounded">Dashboard</button>
+    <button onclick="showPage('pos')" class="bg-slate-100 px-3 py-1 rounded">POS</button>
+    <button onclick="showPage('inventory')" class="bg-slate-100 px-3 py-1 rounded">Inventory</button>
+    <button onclick="showPage('prescriptions')" class="bg-slate-100 px-3 py-1 rounded">Prescriptions</button>
+    <button onclick="showPage('debts')" class="bg-slate-100 px-3 py-1 rounded">Debts</button>
+    <button onclick="showPage('customers')" class="bg-slate-100 px-3 py-1 rounded">Customers</button>
+    <button onclick="showPage('purchases')" class="bg-slate-100 px-3 py-1 rounded">Purchases</button>
+    <button onclick="showPage('expenses')" class="bg-slate-100 px-3 py-1 rounded">Expenses</button>
+    <button onclick="showPage('reports')" class="bg-slate-100 px-3 py-1 rounded">Reports</button>
+    <button onclick="showPage('staff')" class="bg-slate-100 px-3 py-1 rounded admin-only">Staff</button>
+    <button onclick="showPage('audit')" class="bg-slate-100 px-3 py-1 rounded admin-only">Audit</button>
+    <button onclick="showPage('settings')" class="bg-slate-100 px-3 py-1 rounded admin-only">Settings</button>
+    <button onclick="manualSync()" class="bg-blue-600 text-white px-3 py-1 rounded">Sync</button>
+  </nav>
+  <main class="p-4">
+    <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, doc, setDoc, getDoc, collection, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { getAuth, signInAnonymously, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 const firebaseConfig = {
-  apiKey: "AIzaSyD0j6mn0PEaUvBgsVkE5Xr0Xzr5hXZ-4lQ",
+  apiKey: "PUT_YOUR_API_KEY_HERE",
   authDomain: "active-care-pharmacy-71ce2.firebaseapp.com",
   projectId: "active-care-pharmacy-71ce2",
-  storageBucket: "active-care-pharmacy-71ce2.firebasestorage.app",
-  messagingSenderId: "860436415161",
-  appId: "1:860436415161:web:6aaa1ae3bdaec6c1559168"
+  storageBucket: "active-care-pharmacy-71ce2.appspot.com",
+  messagingSenderId: "PUT_YOUR_SENDER_ID_HERE",
+  appId: "PUT_YOUR_APP_ID_HERE"
 };
 try{
   const app = initializeApp(firebaseConfig);
@@ -104,8 +106,8 @@ try{
   window._fb = { db, auth, doc, setDoc, getDoc, collection, addDoc, onSnapshot, signInAnonymously, onAuthStateChanged, signOut };
   console.log("Firebase Ready");
 }catch(e){ console.log("Firebase config missing - running offline", e); }
-</script>
-<div id="app" class="hidden">
+    </script>
+    <div id="app" class="hidden">
 <header class="no-print bg-white shadow p-3 flex justify-between items-center sticky top-0 z-10">
   <div><b id="pharmacyNameDisplay">Active Care Pharmacy</b> • <span id="currentUserLabel">Admin</span> • <span id="currentUserRoleLabel">Admin</span> • Rate: <b id="sidebarRate">5754</b> SSP • <span id="syncText">Offline Ready</span></div>
   <div class="flex gap-2"><button onclick="openRateUpdate()" class="btn btn-blue">Update Rate</button><button onclick="manualSync()" class="btn btn-gray">Sync</button><button onclick="exportAll()" class="btn btn-gray">Backup</button><button onclick="doLogout()" class="btn btn-red">Logout</button></div>
