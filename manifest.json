@@ -1,16 +1,14 @@
 {
-  "name": "odù Pharmacy Pro - Active Care",
-  "short_name": "odù Pharmacy",
-  "description": "Active Care Pharmacy - Inventory USD, Sales SSP, POS, Debts, Firebase Sync - V11 Secure",
-  "id": "./odu-v10.html",
-  "start_url": "./odu-v10.html",
+  "name": "Active Care Pharmacy - ODU",
+  "short_name": "ODU Pharmacy",
+  "description": "Pharmacy POS - Offline + Firebase Sync - PIN Login",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#0f172a",
   "theme_color": "#059669",
   "lang": "en",
-  "categories": ["business", "medical", "productivity"],
   "icons": [
     {
       "src": "icon-192.png",
@@ -23,12 +21,6 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
-    },
-    {
-      "src": "icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
     }
   ]
 }
