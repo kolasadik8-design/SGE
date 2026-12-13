@@ -1,497 +1,684 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Active Care Pharmacy - ODU</title>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>odù - Pharmacy Pro V13 | Active Care Pharmacy</title>
+<meta name="theme-color" content="#059669"><meta name="description" content="odù - Professional Pharmacy Management System - Active Care Pharmacy - Juba">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="logo.png"><link rel="apple-touch-icon" href="logo.png">
 <script src="https://cdn.tailwindcss.com"></script>
-
-<!-- PWA + CSS Links - READY -->
-<link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#0f3d2e">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="apple-touch-icon" href="./icon-192.png">
-<link rel="icon" type="image/png" href="./icon-192.png">
-<link rel="stylesheet" href="./print.css">
-
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <style>
-  body { font-family: Inter, system-ui, sans-serif; background: #f1f5f9; }
-  .card { background: #fff; border-radius: 12px; padding: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
-  .page { min-height: 60vh; }
-  .hidden { display: none !important; }
-  body.role-cashier .admin-only { display: none !important; }
-  body.role-cashier .cashier-hide { display: none !important; }
-  #loginPage { background: linear-gradient(135deg, #0f3d2e, #1e293b); min-height: 100vh; }
-  @media print {
-    body * { visibility: hidden; }
-    #receiptArea, #receiptArea * { visibility: visible; }
-    #receiptArea { position: absolute; left: 0; top: 0; width: 100%; }
-    .no-print, nav, aside, button { display: none !important; }
-    .print-header { text-align: center; }
-    .print-total { font-weight: 900; font-size: 18px; border-top: 2px dashed #000; padding-top: 6px; }
-  }
-</style>
-</head>
-<body>
+*{font-family:'Inter',Arial,sans-serif}
+body{background:#ecfdf5;color:#0f172a}
+body.dark{background:#07120e;color:#e2e8f0}
+body.dark .card{background:#0f2a20;border-color:#134e3a;color:#e2e8f0}
+body.dark .inp{background:#07120e;border-color:#134e3a;color:#fff}
+body.dark .sidebar{background:#07120e!important}
+.card{background:#fff;border-radius:18px;box-shadow:0 4px 20px rgba(5,150,105,.08);padding:18px;border:1px solid #d1fae5}
+.btn-primary{background:linear-gradient(135deg,#059669,#0d9488);color:#fff;padding:12px;border-radius:12px;width:100%;font-weight:800;box-shadow:0 4px 14px rgba(5,150,105,.3)}
+.btn-primary:hover{transform:translateY(-1px)}
+.btn-dark{background:#064e3b;color:#fff;padding:12px;border-radius:12px;width:100%;font-weight:800}
+.btn-outline{border:1.5px solid #a7f3d0;padding:9px 12px;border-radius:10px;font-weight:700;background:#fff;color:#065f46}
+.btn-gold{background:#f59e0b;color:#fff;padding:10px;border-radius:10px;font-weight:800;width:100%}
+.inp{width:100%;border:1.5px solid #a7f3d0;border-radius:12px;padding:11px;margin-top:4px;background:#f0fdf4}
+.inp:focus{outline:none;border-color:#059669;background:#fff;box-shadow:0 0 0 3px rgba(5,150,105,.15)}
+.page{display:block}.hidden{display:none!important}
+.badge{font-size:11px;padding:4px 9px;border-radius:999px;font-weight:800}
+.badge-red{background:#fee2e2;color:#991b1b}.badge-yellow{background:#fef3c7;color:#92400e}.badge-green{background:#dcfce7;color:#166534}.badge-blue{background:#dbeafe;color:#1e40af}
+table{width:100%;border-collapse:collapse} th{font-size:11px;text-transform:uppercase;letter-spacing:.5px;text-align:left;color:#065f46;border-bottom:2px solid #a7f3d0;padding:10px} td{padding:10px;border-bottom:1px solid #ecfdf5;font-size:14px}
+.sidebar{background:linear-gradient(180deg,#064e3b,#059669);color:#fff}
+.nav-link{padding:11px 14px;border-radius:12px;display:flex;gap:10px;align-items:center;font-weight:700;font-size:14px;cursor:pointer}
+.nav-link:hover{background:rgba(255,255,255,.15)} .nav-link.active{background:#fff;color:#064e3b;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+.stat-card{background:linear-gradient(135deg,#fff,#ecfdf5);border:1px solid #a7f3d0}
+.kpi{font-size:24px;font-weight:900;letter-spacing:-.5px}
+@media(max-width:768px){#sidebar{transform:translateX(-100%);transition:.3s;z-index:50;position:fixed;height:100vh}#sidebar.open{transform:none}#main{margin-left:0!important}}
+@media print{body *{visibility:hidden!important} #printArea,#printArea *{visibility:visible!important} #printArea{position:absolute;left:0;top:0;width:100%;display:block!important;background:#fff;padding:0;color:#111} .no-print{display:none!important}}
+.receipt{font-family:'Inter',Arial,sans-serif;color:#111;background:#fff;padding:24px;max-width:580px;margin:auto}
+.receipt-header{border-bottom:3px solid #059669;padding-bottom:12px;margin-bottom:12px;display:flex;justify-content:space-between}
+.receipt-table{width:100%;font-size:13px} .receipt-table th{border-bottom:2px solid #059669;text-align:left;padding:6px} .receipt-table td{padding:6px;border-bottom:1px dashed #e2e8f0}
+.receipt-total{font-size:18px;font-weight:900;text-align:right;margin-top:10px}
+.report-header{background:linear-gradient(135deg,#064e3b,#059669);color:#fff;padding:20px;border-radius:12px;display:flex;justify-content:space-between}
+.sync-dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.pharm-bg{background:linear-gradient(135deg,#064e3b 0%,#059669 60%,#0d9488 100%)}
+</style></head><body>
+<script>
+// ===== odù V13 PRO - Active Care Pharmacy - ZERO ERRORS - ENGLISH ONLY =====
+// FIREBASE - YOUR EXACT CONFIG - DO NOT CHANGE
+const firebaseConfig = { apiKey: "AIzaSyD0j6mn0PEaUvBgsVkE5Xr0Xzr5hXZ-4lQ", authDomain: "active-care-pharmacy-71ce2.firebaseapp.com", projectId: "active-care-pharmacy-71ce2", storageBucket: "active-care-pharmacy-71ce2.firebasestorage.app", messagingSenderId: "860436415161", appId: "1:860436415161:web:6aaa1ae3bdaec6c1559168" };
+let FB_DB=null,FB_ENABLED=false,FB_AUTH=null;
+try{ if(window.firebase){ firebase.initializeApp(firebaseConfig); FB_DB=firebase.firestore(); FB_AUTH=firebase.auth(); FB_DB.enablePersistence({synchronizeTabs:true}).catch(()=>{}); FB_ENABLED=true; } }catch(e){ console.warn("odù: Firebase offline mode",e); FB_ENABLED=false; }
+if('serviceWorker' in navigator){ window.addEventListener('load',()=>{ navigator.serviceWorker.register('./sw.js').catch(()=>{}); }); }
 
-<!-- LOGIN PAGE -->
-<div id="loginPage" class="flex items-center justify-center p-4">
-  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6">
-    <div class="text-center">
-      <div class="text-4xl">💊</div>
-      <h1 id="loginPharmacyName" class="text-2xl font-black text-emerald-800">Active Care Pharmacy</h1>
-      <p class="text-slate-500 text-sm">Juba, South Sudan</p>
-      <p class="mt-2 bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full inline-block">STAFF LOGIN - PIN ONLY</p>
-      <h2 id="loginTitle" class="font-bold mt-3">Staff Login - PIN Only</h2>
-    </div>
-    <div class="mt-4">
-      <label class="text-sm font-bold">Staff Member</label>
-      <select id="staffSelect" class="w-full border rounded-lg p-3 mt-1"><option value="">Select Staff Member</option></select>
-    </div>
-    <div class="mt-3">
-      <label class="text-sm font-bold">Shift</label>
-      <select id="shiftSelect" class="w-full border rounded-lg p-3 mt-1"><option>Morning</option><option>Evening</option><option>Night</option></select>
-    </div>
-    <div class="mt-3">
-      <label class="text-sm font-bold">PIN - 4 Digits</label>
-      <input id="staffPin" type="password" maxlength="4" inputmode="numeric" placeholder="••••" class="w-full border rounded-lg p-3 mt-1 text-center text-2xl tracking-widest">
-    </div>
-    <div class="hidden"><input id="loginEmail"><input id="loginPass"></div>
-    <p id="loginError" class="hidden text-red-600 text-sm font-bold mt-2"></p>
-    <button onclick="staffLogin()" class="w-full bg-emerald-700 text-white font-bold py-3 rounded-xl mt-4">Login</button>
-    <p class="text-center text-xs text-slate-400 mt-3">Rate: <span id="rateDisplayLogin">5754</span> SSP | <span id="syncText">Firebase - Ready</span></p>
-  </div>
+// SETTINGS - Admin Only Exchange Rate
+const DEFAULT_SETTINGS = { name:"Active Care Pharmacy", phone:"+211 920 000 000", location:"Custom Market, Juba, South Sudan", currency:"SSP", usdRate: 6048, tax:0, adminEmail:"admin@odu.com", adminPass:"123456" };
+let SETTINGS = JSON.parse(localStorage.getItem('odu_v13_settings')||'null') || {...DEFAULT_SETTINGS};
+let DB = JSON.parse(localStorage.getItem('odu_v13_db')||'null') || { inventory:[], sales:[], customers:[], debts:[], expenses:[], staff:[], shifts:[{id:1,name:"Morning Shift",start:"08:00",end:"16:00",hours:8},{id:2,name:"Evening Shift",start:"16:00",end:"00:00",hours:8}], attendance:[], dictionary:[], stockMoves:[] };
+let CART=[]; let CURRENT_USER=null; let CURRENT_SHIFT=null; let LAST_SALE=null; let POS_CAT='';
+function saveDB(){ try{ localStorage.setItem('odu_v13_db',JSON.stringify(DB)); localStorage.setItem('odu_v13_settings',JSON.stringify(SETTINGS)); if(FB_ENABLED&&FB_DB){ FB_DB.collection('pharmacies').doc('active-care').set({data:DB,[STRIPPED] } }catch(e){ console.warn(e);} }
+function fmt(n){ return (Number(n)||0).toLocaleString()+' '+(SETTINGS.currency||'SSP'); }
+function fmtUSD(n){ return '$'+(Number(n)||0).toFixed(2); }
+function sspToUsd(ssp){ return (Number(ssp)||0)/(Number(SETTINGS.usdRate)||6048); }
+function usdToSsp(usd){ return (Number(usd)||0)*(Number(SETTINGS.usdRate)||6048); }
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+function calcShiftHours(s,e){ let [sh,sm]=s.split(':').map(Number); let [eh,em]=e.split(':').map(Number); let a=sh*60+sm, b=eh*60+em; if(b<=a) b+=1440; return ((b-a)/60); }
+
+// DRUG SAFETY - Interactions + Dose Limits
+const DRUG_INTERACTIONS=[{a:"Warfarin",b:"Aspirin",msg:"HIGH RISK: Bleeding risk. Warfarin + Aspirin increases bleeding. Confirm with doctor."},{a:"Warfarin",b:"Ibuprofen",msg:"HIGH RISK: Bleeding risk. Avoid NSAID with Warfarin."},{a:"Amoxicillin",b:"Warfarin",msg:"Monitor INR. Amoxicillin may increase Warfarin effect."},{a:"Metformin",b:"Contrast",msg:"Hold Metformin before contrast procedure."}];
+const DOSE_LIMITS={Paracetamol:{maxQty:4,msg:"Paracetamol: Max 4 strips per customer. Verify dose."},Ibuprofen:{maxQty:2,msg:"Ibuprofen: Max 2 packs. Check stomach / kidney risk."},Amoxicillin:{maxQty:3,msg:"Amoxicillin: Full course required. Counsel patient."}};
+const DICTIONARY_SEED=[
+{name:"Paracetamol",generic:"Acetaminophen",use:"Pain & Fever",dose:"500mg - 1g every 6h, Max 4g/day",warn:"Liver damage in overdose. Avoid alcohol."},
+{name:"Amoxicillin",generic:"Amoxicillin",use:"Bacterial Infection",dose:"500mg every 8h for 5-7 days",warn:"Complete full course. Allergy check."},
+{name:"Ibuprofen",generic:"Ibuprofen",use:"Pain, Inflammation, Fever",dose:"200-400mg every 6-8h",warn:"Take with food. Kidney / stomach risk."},
+{name:"Metformin",generic:"Metformin HCl",use:"Type 2 Diabetes",dose:"500mg twice daily with meals",warn:"Hold before contrast. Lactic acidosis risk."},
+{name:"Warfarin",generic:"Warfarin",use:"Blood Thinner",dose:"As per INR - Doctor only",warn:"Bleeding risk. Monitor INR regularly."},
+{name:"Omeprazole",generic:"Omeprazole",use:"Acid Reflux, Ulcer",dose:"20mg once daily before breakfast",warn:"Long term use - check Mg / B12."},
+{name:"Ciprofloxacin",generic:"Ciprofloxacin",use:"Bacterial Infection",dose:"500mg every 12h",warn:"Avoid in pregnancy. Tendon risk."},
+{name:"Artemether/Lumefantrine",generic:"Coartem",use:"Malaria",dose:"As per weight - 6 doses over 3 days",warn:"Take with fatty food. Complete course."}];
+if(!DB.dictionary || DB.dictionary.length===0){ DB.dictionary=DICTIONARY_SEED; saveDB(); }
+</script>
+
+<!-- LOGIN -->
+<div id="loginPage" class="min-h-screen pharm-bg flex items-center justify-center p-4">
+<div class="w-full max-w-md">
+<div class="bg-white/10 backdrop-blur rounded-t-3xl p-6 text-center text-white border border-white/20">
+<img src="logo.png" alt="odù Logo" class="w-20 h-20 mx-auto rounded-2xl bg-white object-cover shadow" onerror="this.style.display='none'">
+<div class="text-6xl mb-1">💊</div><h1 class="text-6xl font-black tracking-tight">odù</h1>
+<p class="text-xs font-bold tracking-widest mt-1 opacity-90">PHARMACY PRO • V13 • ACTIVE CARE</p>
+<p class="text-sm font-bold mt-3" id="loginPharmName">Active Care Pharmacy</p><p class="text-xs opacity-80" id="loginPharmMeta">Custom Market, Juba</p>
+<p class="text-[11px] mt-3 bg-white/20 rounded-full px-3 py-1 inline-block"><span id="syncStatusLogin" class="sync-dot" style="background:#facc15"></span> <span id="syncTextLogin">Checking Cloud...</span> • <span id="rateLogin">1 USD = 6,048 SSP</span></p>
 </div>
+<div class="bg-white rounded-b-3xl p-5 shadow-2xl">
+<p class="text-xs font-black text-emerald-600 tracking-widest">ADMIN LOGIN</p>
+<input id="loginEmail" class="inp" placeholder="Admin Email" autocomplete="email"><input id="loginPass" type="password" class="inp" placeholder="Admin Password">
+<button onclick="doLogin()" class="btn-dark mt-3">Login as Admin</button><p id="loginError" class="hidden text-red-600 text-xs mt-1"></p>
+<p class="text-[11px] text-slate-400 mt-1">Default: admin@odu.com / 123456 — Change in Settings</p>
+<p class="text-xs font-black text-emerald-600 mt-5 tracking-widest">STAFF LOGIN + SHIFT START</p>
+<select id="staffSelect" class="inp"></select><select id="shiftSelect" class="inp"></select>
+<input id="staffPin" type="password" maxlength="4" inputmode="numeric" class="inp" placeholder="PIN 4 digits">
+<button onclick="staffLogin()" class="btn-primary mt-2">Login & Start Shift - Check In</button>
+<p class="text-[11px] text-slate-400 text-center mt-3">odù • Works Offline & Online • Auto Sync • Drug Safety • Attendance • Financial Reports</p>
+</div></div></div>
 
-<!-- APP -->
-<div id="app" class="hidden">
-  <header class="bg-emerald-800 text-white p-3 flex justify-between items-center no-print">
-    <div><b id="pharmacyNameDisplay">Active Care Pharmacy</b> <span class="text-xs opacity-70">| Rate: <span id="sidebarRate">5754</span> SSP</span></div>
-    <div class="text-sm"><span id="currentUserLabel"></span> - <span id="currentUserRoleLabel"></span> <button onclick="doLogout()" class="bg-red-600 px-3 py-1 rounded ml-2">Logout</button></div>
-  </header>
-  <nav class="bg-white shadow p-2 flex gap-2 overflow-x-auto no-print">
-    <button onclick="showPage('dashboard')" class="bg-slate-100 px-3 py-1 rounded">Dashboard</button>
-    <button onclick="showPage('pos')" class="bg-slate-100 px-3 py-1 rounded">POS</button>
-    <button onclick="showPage('inventory')" class="bg-slate-100 px-3 py-1 rounded">Inventory</button>
-    <button onclick="showPage('prescriptions')" class="bg-slate-100 px-3 py-1 rounded">Prescriptions</button>
-    <button onclick="showPage('debts')" class="bg-slate-100 px-3 py-1 rounded">Debts</button>
-    <button onclick="showPage('customers')" class="bg-slate-100 px-3 py-1 rounded">Customers</button>
-    <button onclick="showPage('purchases')" class="bg-slate-100 px-3 py-1 rounded">Purchases</button>
-    <button onclick="showPage('expenses')" class="bg-slate-100 px-3 py-1 rounded">Expenses</button>
-    <button onclick="showPage('reports')" class="bg-slate-100 px-3 py-1 rounded">Reports</button>
-    <button onclick="showPage('staff')" class="bg-slate-100 px-3 py-1 rounded admin-only">Staff</button>
-    <button onclick="showPage('audit')" class="bg-slate-100 px-3 py-1 rounded admin-only">Audit</button>
-    <button onclick="showPage('settings')" class="bg-slate-100 px-3 py-1 rounded admin-only">Settings</button>
-    <button onclick="manualSync()" class="bg-blue-600 text-white px-3 py-1 rounded">Sync</button>
-  </nav>
-  <main class="p-4">
-    <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, doc, setDoc, getDoc, collection, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { getAuth, signInAnonymously, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-const firebaseConfig = {
-  apiKey: "AIzaSyD0j6mn0PEaUvBgsVkE5Xr0Xzr5hXZ-4lQ",
-  authDomain: "active-care-pharmacy-71ce2.firebaseapp.com",
-  projectId: "active-care-pharmacy-71ce2",
-  storageBucket: "active-care-pharmacy-71ce2.firebasestorage.app",
-  messagingSenderId: "860436415161",
-  appId: "1:860436415161:web:6aaa1ae3bdaec6c1559168"
-};
-try{
-  const app = initializeApp(firebaseConfig);
-  const db = getFirestore(app);
-  const auth = getAuth(app);
-  window._fb = { db, auth, doc, setDoc, getDoc, collection, addDoc, onSnapshot, signInAnonymously, onAuthStateChanged, signOut };
-  console.log("Firebase Ready");
-}catch(e){ console.log("Firebase config missing - running offline", e); }
-    </script>
-    <div id="app" class="hidden">
-<header class="no-print bg-white shadow p-3 flex justify-between items-center sticky top-0 z-10">
-  <div><b id="pharmacyNameDisplay">Active Care Pharmacy</b> • <span id="currentUserLabel">Admin</span> • <span id="currentUserRoleLabel">Admin</span> • Rate: <b id="sidebarRate">5754</b> SSP • <span id="syncText">Offline Ready</span></div>
-  <div class="flex gap-2"><button onclick="openRateUpdate()" class="btn btn-blue">Update Rate</button><button onclick="manualSync()" class="btn btn-gray">Sync</button><button onclick="exportAll()" class="btn btn-gray">Backup</button><button onclick="doLogout()" class="btn btn-red">Logout</button></div>
-</header>
-<div class="flex">
-<aside class="no-print w-48 bg-slate-900 text-white min-h-screen p-3 space-y-1">
-  <button onclick="showPage('dashboard')" class="block w-full text-left p-2 hover:bg-slate-700 rounded">Dashboard</button>
-  <button onclick="showPage('pos')" class="block w-full text-left p-2 hover:bg-slate-700 rounded">POS - Sales</button>
-  <button onclick="showPage('inventory')" class="block w-full text-left p-2 hover:bg-slate-700 rounded">Inventory</button>
-  <button onclick="showPage('prescriptions')" class="block w-full text-left p-2 hover:bg-slate-700 rounded">Prescriptions</button>
-  <button onclick="showPage('dictionary')" class="block w-full text-left p-2 hover:bg-slate-700 rounded">Drug Dictionary</button>
-  <button onclick="showPage('customers')" class="block w-full text-left p-2 hover:bg-slate-700 rounded">Customers & Debts</button>
-  <button onclick="showPage('purchases')" class="block w-full text-left p-2 hover:bg-slate-700 rounded">Purchases & Suppliers</button>
-  <button onclick="showPage('expenses')" class="block w-full text-left p-2 hover:bg-slate-700 rounded">Expenses</button>
-  <button onclick="showPage('reports')" class="block w-full text-left p-2 hover:bg-slate-700 rounded">Reports</button>
-  <button onclick="showPage('staff')" class="block w-full text-left p-2 hover:bg-slate-700 rounded admin-only">Staff & Audit</button>
-  <button onclick="showPage('shifts')" class="block w-full text-left p-2 hover:bg-slate-700 rounded">Shifts</button>
-  <button onclick="showPage('settings')" class="block w-full text-left p-2 hover:bg-slate-700 rounded admin-only">Settings</button>
+<!-- SHIFT START MODAL -->
+<div id="shiftModal" class="hidden fixed inset-0 bg-black/60 z-[100] flex items-center justify-center p-4">
+<div class="bg-white rounded-3xl w-full max-w-md p-6">
+<h2 class="text-xl font-black">🕐 Start Shift - Attendance</h2><p class="text-sm text-slate-500">Daily attendance is required before POS opens.</p>
+<div class="mt-4"><label class="text-xs font-bold">Staff</label><p id="shiftStaffName" class="font-bold"></p></div>
+<div class="mt-2"><label class="text-xs font-bold">Shift</label><p id="shiftName" class="font-bold"></p></div>
+<div class="mt-2"><label class="text-xs font-bold">Date & Time</label><p id="shiftTime" class="font-bold"></p></div>
+<label class="text-xs font-bold">Opening Cash in Drawer (SSP)</label><input id="shiftOpeningCash" type="number" class="inp" placeholder="e.g. 500000" value="0">
+<label class="text-xs font-bold">Notes</label><input id="shiftNotes" class="inp" placeholder="Optional notes...">
+<button onclick="confirmShiftStart()" class="btn-primary mt-4">✅ Confirm Check-In & Open POS</button>
+<button onclick="document.getElementById('shiftModal').classList.add('hidden')" class="w-full text-slate-500 text-sm mt-2">Cancel</button>
+</div></div><!-- ===== PART 2/4 - odù V13 FINAL - SHELL + DASHBOARD + INVENTORY ODOO + POS ===== -->
+<div id="appShell" class="hidden">
+<div class="flex min-h-screen">
+<aside id="sidebar" class="sidebar w-64 p-4 flex flex-col no-print">
+<div class="flex items-center gap-3 mb-6">
+<img src="logo.png" alt="Logo" class="w-11 h-11 bg-white rounded-2xl object-cover shadow" onerror="this.style.display='none'">
+<div><h1 class="text-3xl font-black leading-none">odù</h1><p class="text-[10px] tracking-widest opacity-80 font-bold">ACTIVE CARE PHARMACY</p></div>
+</div>
+<p class="text-[10px] font-bold tracking-widest opacity-70 mb-2 px-2">MAIN MENU</p>
+<div class="nav-link active" data-page="dashboard" onclick="showPage('dashboard',this)">🏠 Dashboard</div>
+<div class="nav-link" data-page="pos" onclick="showPage('pos',this)">🛒 Point of Sale</div>
+<div class="nav-link" data-page="inventory" onclick="showPage('inventory',this)">📦 Inventory <span id="navLowBadge" class="ml-auto bg-red-500 text-white text-[10px] px-2 py-0.5 rounded-full hidden">0</span></div>
+<div class="nav-link" data-page="dictionary" onclick="showPage('dictionary',this)">📖 Drug Dictionary</div>
+<p class="text-[10px] font-bold tracking-widest opacity-70 mt-4 mb-2 px-2">BUSINESS</p>
+<div class="nav-link" data-page="customers" onclick="showPage('customers',this)">👥 Customers & Debts</div>
+<div class="nav-link" data-page="expenses" onclick="showPage('expenses',this)">💸 Expenses</div>
+<div class="nav-link" data-page="attendance" onclick="showPage('attendance',this)">🕐 Attendance & Shifts</div>
+<div class="nav-link" data-page="reports" onclick="showPage('reports',this)">📊 Financial Reports</div>
+<p class="text-[10px] font-bold tracking-widest opacity-70 mt-4 mb-2 px-2">SYSTEM</p>
+<div class="nav-link" data-page="settings" onclick="showPage('settings',this)">⚙️ Settings - Admin Only</div>
+<div class="mt-auto pt-4 border-t border-white/20">
+<div class="bg-white/10 rounded-2xl p-3">
+<p class="text-xs font-bold">Logged in as:</p><p id="currentUserLabel" class="text-sm font-black">Admin</p>
+<p class="text-xs opacity-80" id="currentShiftLabel">No Shift</p>
+<p class="text-xs mt-1"><span id="syncDot" class="sync-dot" style="background:#4ade80"></span> <span id="syncText">Cloud: Connected</span></p>
+<p class="text-xs mt-1 font-bold" id="rateLabel">1 USD = 6,048 SSP</p>
+</div>
+<button onclick="endShift()" class="w-full mt-3 bg-white text-emerald-800 font-black py-2 rounded-xl text-sm">🔒 End Shift / Logout</button>
+<button onclick="toggleDark()" class="w-full mt-2 bg-white/20 py-2 rounded-xl text-sm font-bold">🌙 / ☀️ Dark Mode</button>
+</div>
 </aside>
-<main class="flex-1 p-4">
+<main id="main" class="flex-1 p-4 md:p-6 max-w-[1400px] mx-auto w-full">
+<div class="flex justify-between items-center mb-4 no-print">
+<button onclick="document.getElementById('sidebar').classList.toggle('open')" class="md:hidden btn-outline">☰ Menu</button>
+<div><h2 id="pageTitle" class="text-xl font-black">Dashboard</h2><p class="text-xs text-slate-500" id="pageSubtitle">Active Care Pharmacy - Juba</p></div>
+<div class="flex gap-2"><button onclick="showPage('pos',null)" class="btn-primary !w-auto px-5">+ New Sale</button></div>
+</div>
 
 <!-- DASHBOARD -->
 <div id="page-dashboard" class="page">
-  <div id="pendingRxAlert" class="hidden bg-amber-100 border border-amber-300 p-3 rounded mb-3"><b id="pendingRxCount"></b> <button onclick="showPage('prescriptions')" class="btn btn-blue">Review</button></div>
-  <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-    <div class="card"><p class="text-xs text-slate-400">Total Sales</p><b id="statSales">0 SSP</b><p class="text-xs" id="statSalesUSD"></p></div>
-    <div class="card"><p class="text-xs text-slate-400">Net Profit</p><b id="statProfit">0 SSP</b><p class="text-xs" id="statNetProfit"></p></div>
-    <div class="card"><p class="text-xs text-slate-400">Debts to Collect</p><b id="statDebts">0 SSP</b></div>
-    <div class="card"><p class="text-xs text-slate-400">Cash Balance</p><b id="statCash">0 SSP</b><p class="text-xs" id="statCashUSD"></p></div>
-  </div>
-  <div class="grid md:grid-cols-2 gap-3 mt-3">
-    <div class="card"><b>Recent Sales</b><div id="recentSales"></div></div>
-    <div class="card"><b>Top Medicines</b><div id="topSelling"></div><div id="expiringSoon" class="mt-2"></div><div id="alertsBox" class="mt-2 text-sm"></div><p class="text-xs mt-2">Alerts: <b id="statAlert">0</b> • Rate: <b id="dashRate">5754</b> SSP • Expenses: <b id="statExpenses">0</b></p></div>
-  </div>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+<div class="card stat-card"><p class="text-xs font-bold text-slate-500">TODAY SALES</p><p id="dashToday" class="kpi text-emerald-600">0 SSP</p><p id="dashTodayUsd" class="text-xs text-slate-400">0 USD</p></div>
+<div class="card stat-card"><p class="text-xs font-bold text-slate-500">TODAY PROFIT</p><p id="dashProfit" class="kpi text-blue-600">0 SSP</p><p class="text-xs text-slate-400">Sales - Cost - Expenses</p></div>
+<div class="card stat-card"><p class="text-xs font-bold text-slate-500">TOTAL DEBTS - TO COLLECT</p><p id="dashDebts" class="kpi text-red-600">0 SSP</p><p class="text-xs text-slate-400" id="dashDebtsCount">0 customers owe</p></div>
+<div class="card stat-card"><p class="text-xs font-bold text-slate-500">STOCK VALUE</p><p id="dashStock" class="kpi">0 SSP</p><p class="text-xs text-slate-400" id="dashStockCount">0 items</p></div>
+</div>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-3">
+<div class="card"><p class="text-xs font-bold text-slate-500">TODAY EXPENSES</p><p id="dashExp" class="text-lg font-black text-orange-600">0 SSP</p></div>
+<div class="card"><p class="text-xs font-bold text-slate-500">LOW STOCK</p><p id="dashLow" class="text-lg font-black text-red-600">0 items</p></div>
+<div class="card"><p class="text-xs font-bold text-slate-500">EXPIRING &lt; 90 DAYS</p><p id="dashExpSoon" class="text-lg font-black text-yellow-600">0 items</p></div>
+<div class="card"><p class="text-xs font-bold text-slate-500">ACTIVE SHIFT</p><p id="dashShift" class="text-lg font-black">No Shift</p></div>
+</div>
+<div class="grid md:grid-cols-3 gap-4 mt-4">
+<div class="card md:col-span-2"><div class="flex justify-between"><h3 class="font-black">⚠️ Alerts - Action Required</h3><button onclick="showPage('inventory',null)" class="text-emerald-600 text-sm font-bold">View All →</button></div><div id="dashAlerts" class="mt-3 text-sm"></div></div>
+<div class="card"><h3 class="font-black">🏆 Top Selling Today</h3><div id="dashTop" class="mt-3 text-sm"></div></div>
+</div>
+<div class="card mt-4"><h3 class="font-black">🧾 Recent Sales</h3><div class="overflow-x-auto mt-2"><table><thead><tr><th>Invoice</th><th>Items</th><th>Staff</th><th>Shift</th><th>Total</th><th>Method</th></tr></thead><tbody id="dashRecent"></tbody></table></div></div>
+</div>
+
+<!-- INVENTORY ODOO -->
+<div id="page-inventory" class="page hidden">
+<div class="flex flex-wrap justify-between items-center gap-2">
+<div><h1 class="text-2xl font-black">Inventory - Odoo Style</h1><p class="text-sm text-slate-500">Product • Stock • Batch • Expiry • Supplier • UoM • Purchase & Sales</p></div>
+<div class="flex gap-2"><button onclick="openProductModal()" class="btn-primary !w-auto px-5">+ New Product</button><button onclick="openStockAdjust()" class="btn-outline">📦 Stock Adjustment</button><button onclick="exportInventoryCSV()" class="btn-outline">📥 Export</button></div>
+</div>
+<div class="flex flex-wrap gap-2 mt-4">
+<input id="invSearch" class="inp !w-[280px]" placeholder="🔍 Search name, barcode, batch, supplier..." oninput="renderInventory()">
+<select id="invCat" class="inp !w-[180px]" onchange="renderInventory()"><option value="">All Categories</option><option>Analgesic</option><option>Antibiotic</option><option>Antimalarial</option><option>Diabetes</option><option>Hypertension</option><option>Vitamins</option><option>Other</option></select>
+<select id="invFilter" class="inp !w-[180px]" onchange="renderInventory()"><option value="">All Stock</option><option value="low">Low Stock Only</option><option value="expiry">Expiring Soon</option><option value="out">Out of Stock</option></select>
+</div>
+<div class="card mt-4 overflow-x-auto"><table><thead><tr><th>Product</th><th>Barcode / SKU</th><th>Category</th><th>Batch / Expiry</th><th>On Hand</th><th>UoM</th><th>Sale Price</th><th>Cost</th><th>Status</th><th>Action</th></tr></thead><tbody id="invTable"></tbody></table><p id="invEmpty" class="hidden text-center text-slate-400 py-6 text-sm">No products yet. Click + New Product to add your first medicine - Odoo style.</p></div>
+<div class="card mt-4"><h3 class="font-black">📜 Stock Moves - Audit Trail (Odoo)</h3><div class="overflow-x-auto mt-2"><table><thead><tr><th>Date</th><th>Product</th><th>Type</th><th>Qty Change</th><th>By</th><th>Reason</th></tr></thead><tbody id="stockMoves"></tbody></table></div></div>
 </div>
 
 <!-- POS -->
 <div id="page-pos" class="page hidden">
-  <div class="grid md:grid-cols-3 gap-3">
-    <div class="md:col-span-2 card">
-      <input id="posSearch" oninput="renderPOS()" class="input" placeholder="Search medicine / barcode...">
-      <div class="flex gap-2 mt-2"><input id="patientAllergyInput" class="input" placeholder="Patient Allergy e.g. Penicillin"><input id="patientMedsInput" class="input" placeholder="Current Medicine e.g. Warfarin"><button onclick="checkAllergyInteraction()" class="btn btn-blue">Check Safety</button></div>
-      <div id="allergyWarningBox" class="hidden bg-red-50 border border-red-300 p-3 rounded mt-2"><b class="text-red-600">WARNING:</b> <span id="allergyWarningText"></span><div class="mt-2 flex gap-2"><button onclick="confirmRiskySale()" class="btn btn-red">Pharmacist Confirm</button><button onclick="cancelRiskySale()" class="btn btn-gray">Cancel Sale</button></div></div>
-      <div id="productGrid" class="grid grid-cols-2 md:grid-cols-3 gap-2 mt-3"></div>
-      <p class="text-xs mt-2">Rate: <b id="posRate">5754</b> SSP</p>
-    </div>
-    <div class="card">
-      <label>Customer</label><select id="posCustomer" class="input"></select>
-      <div id="cartList" class="mt-3 text-sm"></div>
-      <div class="flex gap-2 mt-2"><input id="discountInput" type="number" value="0" class="input" placeholder="Discount %" oninput="renderCart()"><input id="taxInput" type="number" value="0" class="input" placeholder="Tax %" oninput="renderCart()"></div>
-      <div class="mt-3 text-sm"><div class="flex justify-between"><span>Subtotal</span><b id="cartSubtotal">0 SSP</b></div><div class="flex justify-between"><span>Discount</span><b id="cartDiscount">0 SSP</b></div><div class="flex justify-between"><span>Tax</span><b id="cartTax">0 SSP</b></div><div class="flex justify-between text-lg"><span>Total</span><b id="cartTotal">0 SSP</b></div><div class="text-xs" id="cartTotalUSD"></div></div>
-      <div class="grid grid-cols-2 gap-2 mt-3"><button onclick="checkout('cash')" class="btn btn-green">Cash Payment</button><button onclick="checkout('debt')" class="btn btn-blue">Save as Debt</button><button onclick="sendToPharmacist()" class="btn btn-gray">Send to Pharmacist</button><button onclick="printReceipt()" class="btn btn-gray">Print Receipt</button></div>
-      <div id="receiptArea" class="hidden mt-3 border p-3 rounded"><div id="receiptContent"></div></div>
-    </div>
-  </div>
+<div class="grid lg:grid-cols-3 gap-4">
+<div class="lg:col-span-2">
+<div class="card">
+<div class="flex gap-2"><input id="posSearch" class="inp" placeholder="🔍 Search medicine, barcode, or scan..." oninput="renderPosProducts()"><button onclick="startBarcode()" class="btn-outline !w-auto whitespace-nowrap">📷 Scan Barcode</button></div>
+<div id="barcodeBox" class="hidden mt-3"><div id="qr-reader" class="rounded-xl overflow-hidden"></div><button onclick="stopBarcode()" class="w-full mt-2 text-red-600 text-sm font-bold">Stop Camera</button></div>
+<div id="posProducts" class="grid grid-cols-2 md:grid-cols-3 gap-3 mt-4"></div>
+</div>
+<div class="card mt-4"><h3 class="font-black">💊 Quick Categories</h3><div class="flex flex-wrap gap-2 mt-2">
+<button onclick="posCat('')" class="btn-outline !w-auto">All</button><button onclick="posCat('Analgesic')" class="btn-outline !w-auto">Analgesic</button><button onclick="posCat('Antibiotic')" class="btn-outline !w-auto">Antibiotic</button><button onclick="posCat('Antimalarial')" class="btn-outline !w-auto">Antimalarial</button><button onclick="posCat('Diabetes')" class="btn-outline !w-auto">Diabetes</button>
+</div></div>
+</div>
+<div>
+<div class="card !bg-emerald-50 border-emerald-200">
+<div class="flex justify-between"><h3 class="font-black">🛒 Cart - <span id="cartCount">0</span> items</h3><button onclick="clearCart()" class="text-red-600 text-xs font-bold">Clear</button></div>
+<div class="mt-2"><label class="text-xs font-bold">Customer</label><select id="posCustomer" class="inp"><option value="">Walk-in Customer</option></select></div>
+<div class="mt-2"><label class="text-xs font-bold">Payment Method</label><select id="posMethod" class="inp"><option>Cash - SSP</option><option>Cash - USD</option><option>Mobile Money</option><option>Credit - Debt</option><option>Bank Transfer</option></select></div>
+<div id="cartItems" class="mt-3 space-y-2 max-h-[320px] overflow-y-auto"></div>
+<div id="safetyAlerts" class="mt-2"></div>
+<div class="border-t-2 border-dashed mt-3 pt-3 space-y-1 text-sm">
+<div class="flex justify-between"><span>Subtotal</span><b id="cartSub">0 SSP</b></div>
+<div class="flex justify-between"><span>Discount</span><span><input id="cartDiscount" type="number" value="0" class="inp !w-[90px] !m-0 !p-1 text-right" oninput="renderCart()"> SSP</span></div>
+<div class="flex justify-between text-lg font-black"><span>Total</span><span id="cartTotal" class="text-emerald-600">0 SSP</span></div>
+<div class="flex justify-between text-xs text-slate-500"><span>Total in USD</span><span id="cartTotalUsd">0 USD</span></div>
+<div class="flex justify-between"><span>Amount Paid</span><span><input id="cartPaid" type="number" value="0" class="inp !w-[120px] !m-0 !p-1 text-right" oninput="renderCart()"> SSP</span></div>
+<div class="flex justify-between font-bold"><span>Change / Balance</span><span id="cartChange">0 SSP</span></div>
+</div>
+<button onclick="checkout()" class="btn-primary mt-3 text-lg">✅ Checkout & Print Receipt</button>
+<button onclick="checkoutNoPrint()" class="btn-dark mt-2">Checkout Without Print</button>
+</div>
+<div class="card mt-3"><h3 class="font-black text-sm">📋 Last Receipt</h3><p id="lastReceiptInfo" class="text-xs text-slate-500 mt-1">No sale yet</p><button onclick="reprintLast()" class="btn-outline w-full mt-2">🖨️ Reprint Last Receipt</button></div>
+</div>
+</div>
 </div>
 
-<!-- INVENTORY -->
-<div id="page-inventory" class="page hidden"><div class="card">
-  <div class="flex gap-2"><input id="invSearch" oninput="renderAll()" class="input" placeholder="Search inventory..."><button onclick="openAddDrug()" class="btn btn-green">+ Add Medicine</button><label class="btn btn-gray cursor-pointer">Import Backup<input type="file" class="hidden" onchange="importBackup(event)"></label></div>
-  <div id="addDrugForm" class="hidden mt-3 grid md:grid-cols-3 gap-2">
-    <input id="f_name" class="input" placeholder="Medicine Name *"><input id="f_trade" class="input" placeholder="Trade Name"><input id="f_generic" class="input" placeholder="Generic"><input id="f_barcode" class="input" placeholder="Barcode"><input id="f_cat" class="input" placeholder="Category"><input id="f_cost" type="number" step="0.01" class="input" placeholder="Cost USD"><input id="f_sale" type="number" step="0.01" class="input" placeholder="Sale USD"><input id="f_stock" type="number" class="input" placeholder="Stock"><input id="f_expiry" type="date" class="input"><input id="f_allergy" class="input" placeholder="Allergy"><input id="f_interaction" class="input" placeholder="Interaction"><button onclick="saveDrug()" class="btn btn-green">Save Medicine</button>
-  </div>
-  <div id="inventoryTable" class="mt-3 overflow-x-auto"></div>
-</div></div>
-
-<!-- PRESCRIPTIONS -->
-<div id="page-prescriptions" class="page hidden"><div class="card">
-  <div class="grid md:grid-cols-3 gap-2"><input id="rxPatient" class="input" placeholder="Patient Name"><input id="rxDoctor" class="input" placeholder="Doctor Name"><input id="rxMedicine" class="input" placeholder="Medicine"><button onclick="addPrescription()" class="btn btn-green">Add Prescription</button></div>
-  <div id="prescriptionsTable" class="mt-3"></div>
-</div></div>
-
 <!-- DICTIONARY -->
-<div id="page-dictionary" class="page hidden"><div class="card">
-  <div class="flex gap-2"><input id="dictSearch" oninput="renderDictionary()" class="input" placeholder="Search drug info..."><button onclick="addDictionaryEntry()" class="btn btn-green">+ Add Info</button></div>
-  <p class="text-xs mt-2">Total: <b id="dictTotal">0</b> • High Allergy: <b id="dictAllergyCount">0</b></p>
-  <div id="dictionaryTable" class="mt-2"></div>
+<div id="page-dictionary" class="page hidden">
+<div class="flex justify-between items-center"><div><h1 class="text-2xl font-black">📖 Pharmacy Dictionary</h1><p class="text-sm text-slate-500">Drug info: Use, Dose, Warnings - For staff counselling</p></div><button onclick="openDictionaryModal()" class="btn-primary !w-auto px-5">+ Add Drug Info</button></div>
+<div class="flex gap-2 mt-4"><input id="dictSearch" class="inp" placeholder="🔍 Search drug, generic, use..." oninput="renderDictionary()"></div>
+<div id="dictGrid" class="grid md:grid-cols-2 gap-4 mt-4"></div>
+</div>
+
+<!-- PRODUCT MODAL - ODOO STYLE -->
+<div id="productModal" class="hidden fixed inset-0 bg-black/60 z-[100] flex items-center justify-center p-4 overflow-y-auto">
+<div class="bg-white rounded-3xl w-full max-w-2xl p-6 my-8">
+<div class="flex justify-between"><h2 class="text-xl font-black" id="productModalTitle">+ New Product - Odoo Style</h2><button onclick="closeProductModal()" class="text-2xl">✕</button></div>
+<div class="flex gap-2 mt-4"><button onclick="switchProdTab('general')" id="tabBtnGeneral" class="btn-primary !w-auto px-4 !py-2 text-sm">General</button><button onclick="switchProdTab('inventory')" id="tabBtnInventory" class="btn-outline !w-auto px-4 !py-2 text-sm">Inventory</button><button onclick="switchProdTab('purchase')" id="tabBtnPurchase" class="btn-outline !w-auto px-4 !py-2 text-sm">Purchase & Sales</button></div>
+<div id="prodTabGeneral">
+<div class="grid md:grid-cols-2 gap-3 mt-4">
+<div><label class="text-xs font-bold">Product Name *</label><input id="pName" class="inp" placeholder="Paracetamol 500mg"></div>
+<div><label class="text-xs font-bold">Internal Reference [SKU]</label><input id="pSku" class="inp" placeholder="Auto if empty"></div>
+<div><label class="text-xs font-bold">Barcode</label><div class="flex gap-2"><input id="pBarcode" class="inp" placeholder="Scan or type"><button onclick="genBarcode()" class="btn-outline !w-auto whitespace-nowrap">Generate</button></div></div>
+<div><label class="text-xs font-bold">Category</label><select id="pCat" class="inp"><option>Analgesic</option><option>Antibiotic</option><option>Antimalarial</option><option>Diabetes</option><option>Hypertension</option><option>Vitamins</option><option>Other</option></select></div>
+<div><label class="text-xs font-bold">Generic Name</label><input id="pGeneric" class="inp" placeholder="Acetaminophen"></div>
+<div><label class="text-xs font-bold">Form</label><select id="pForm" class="inp"><option>Tablet</option><option>Capsule</option><option>Syrup</option><option>Injection</option><option>Cream</option><option>Drops</option></select></div>
+</div>
+<div class="flex gap-4 mt-3 text-sm font-bold"><label><input type="checkbox" id="pCanSell" checked> Can be Sold</label><label><input type="checkbox" id="pCanBuy" checked> Can be Purchased</label></div>
+</div>
+<div id="prodTabInventory" class="hidden">
+<div class="grid md:grid-cols-2 gap-3 mt-4">
+<div><label class="text-xs font-bold">On Hand Qty</label><input id="pQty" type="number" class="inp" value="0"></div>
+<div><label class="text-xs font-bold">Unit of Measure (UoM)</label><select id="pUom" class="inp"><option>Strip</option><option>Box</option><option>Bottle</option><option>Tablet</option><option>Pack</option></select></div>
+<div><label class="text-xs font-bold">Minimum Stock (Reorder Point)</label><input id="pMin" type="number" class="inp" value="5"></div>
+<div><label class="text-xs font-bold">Maximum Stock</label><input id="pMax" type="number" class="inp" value="100"></div>
+<div><label class="text-xs font-bold">Location</label><select id="pLoc" class="inp"><option>Main Store</option><option>Shelf A</option><option>Shelf B</option><option>Fridge</option><option>Warehouse</option></select></div>
+<div><label class="text-xs font-bold">Batch / Lot No</label><input id="pBatch" class="inp" placeholder="LOT-2026-001"></div>
+<div><label class="text-xs font-bold">Expiry Date</label><input id="pExpiry" type="date" class="inp"></div>
+<div><label class="text-xs font-bold">Supplier</label><input id="pSupplier" class="inp" placeholder="Supplier name"></div>
+</div>
+</div>
+<div id="prodTabPurchase" class="hidden">
+<div class="grid md:grid-cols-2 gap-3 mt-4">
+<div><label class="text-xs font-bold">Sale Price (SSP) *</label><input id="pPrice" type="number" class="inp" placeholder="5000" oninput="syncPriceUsd()"></div>
+<div><label class="text-xs font-bold">Sale Price (USD) - Auto</label><input id="pPriceUsd" type="number" class="inp" placeholder="Auto from rate" readonly></div>
+<div><label class="text-xs font-bold">Cost Price (SSP) *</label><input id="pCost" type="number" class="inp" placeholder="3000"></div>
+<div><label class="text-xs font-bold">Profit Margin - Auto</label><input id="pMargin" class="inp" readonly placeholder="Auto"></div>
+<div class="md:col-span-2"><label class="text-xs font-bold">Use / Indication (For Dictionary)</label><input id="pUse" class="inp" placeholder="Pain & Fever"></div>
+<div class="md:col-span-2"><label class="text-xs font-bold">Dose</label><input id="pDose" class="inp" placeholder="500mg every 6h"></div>
+<div class="md:col-span-2"><label class="text-xs font-bold">Warnings</label><input id="pWarn" class="inp" placeholder="Liver damage in overdose"></div>
+</div>
+</div>
+<input type="hidden" id="pEditId">
+<button onclick="saveProduct()" class="btn-primary mt-5">💾 Save Product - Odoo Style</button>
 </div></div>
 
-<!-- CUSTOMERS -->
-<div id="page-customers" class="page hidden"><div class="card">
-  <button onclick="addCustomer()" class="btn btn-green">+ Add Customer</button>
-  <h3 class="mt-3 font-bold">Customers</h3><div id="customersTable"></div>
-  <h3 class="mt-3 font-bold">Debts</h3><div id="debtsTable"></div>
-</div></div>
+<!-- DICTIONARY MODAL -->
+<div id="dictModal" class="hidden fixed inset-0 bg-black/60 z-[100] flex items-center justify-center p-4"><div class="bg-white rounded-3xl w-full max-w-md p-6">
+<h2 class="text-xl font-black">+ Add Drug Info</h2>
+<label class="text-xs font-bold">Drug Name</label><input id="dName" class="inp">
+<label class="text-xs font-bold">Generic</label><input id="dGeneric" class="inp">
+<label class="text-xs font-bold">Use</label><input id="dUse" class="inp">
+<label class="text-xs font-bold">Dose</label><input id="dDose" class="inp">
+<label class="text-xs font-bold">Warnings</label><input id="dWarn" class="inp">
+<button onclick="saveDictionary()" class="btn-primary mt-4">Save</button>
+<button onclick="document.getElementById('dictModal').classList.add('hidden')" class="w-full text-slate-500 text-sm mt-2">Cancel</button>
+</div></div><!-- ===== PART 3/4 - odù V13 FINAL - BUSINESS PAGES ===== -->
 
-<!-- PURCHASES -->
-<div id="page-purchases" class="page hidden"><div class="card">
-  <div class="grid md:grid-cols-4 gap-2"><select id="purDrug" class="input"></select><select id="purSupplier" class="input"></select><input id="purQty" type="number" class="input" placeholder="Qty"><input id="purCost" type="number" step="0.01" class="input" placeholder="Cost USD"><button onclick="addPurchase()" class="btn btn-green">Add Purchase</button><button onclick="addSupplier()" class="btn btn-blue">+ Supplier</button></div>
-  <div id="suppliersTable" class="mt-3"></div><div id="purchasesTable" class="mt-2"></div>
-</div></div>
+<!-- CUSTOMERS & DEBTS -->
+<div id="page-customers" class="page hidden">
+<div class="flex justify-between items-center"><div><h1 class="text-2xl font-black">👥 Customers & Debts</h1><p class="text-sm text-slate-500">Credit sales, debt collection, customer history</p></div><button onclick="openCustomerModal()" class="btn-primary !w-auto px-5">+ New Customer</button></div>
+<div class="grid md:grid-cols-3 gap-3 mt-4">
+<div class="card"><p class="text-xs font-bold text-slate-500">TOTAL DEBTS TO COLLECT</p><p id="custTotalDebt" class="text-xl font-black text-red-600">0 SSP</p></div>
+<div class="card"><p class="text-xs font-bold text-slate-500">TOTAL COLLECTED</p><p id="custCollected" class="text-xl font-black text-emerald-600">0 SSP</p></div>
+<div class="card"><p class="text-xs font-bold text-slate-500">CUSTOMERS</p><p id="custCount" class="text-xl font-black">0</p></div>
+</div>
+<div class="flex gap-2 mt-4"><input id="custSearch" class="inp" placeholder="🔍 Search customer, phone..." oninput="renderCustomers()"></div>
+<div class="card mt-4 overflow-x-auto"><table><thead><tr><th>Customer</th><th>Phone</th><th>Total Debt</th><th>Paid</th><th>Balance</th><th>Status</th><th>Action</th></tr></thead><tbody id="custTable"></tbody></table></div>
+<div class="card mt-4"><h3 class="font-black">🧾 Debt Transactions</h3><div class="overflow-x-auto mt-2"><table><thead><tr><th>Date</th><th>Customer</th><th>Type</th><th>Amount</th><th>Invoice</th><th>By</th></tr></thead><tbody id="debtTrans"></tbody></table></div></div>
+</div>
 
 <!-- EXPENSES -->
-<div id="page-expenses" class="page hidden"><div class="card"><button onclick="addExpense()" class="btn btn-green">+ Add Expense</button><div id="expensesTable" class="mt-3"></div></div></div>
+<div id="page-expenses" class="page hidden">
+<div class="flex justify-between items-center"><div><h1 class="text-2xl font-black">💸 Expenses</h1><p class="text-sm text-slate-500">Daily shop expenses - Rent, Transport, Salaries, Utilities</p></div><button onclick="openExpenseModal()" class="btn-primary !w-auto px-5">+ Add Expense</button></div>
+<div class="grid md:grid-cols-3 gap-3 mt-4">
+<div class="card"><p class="text-xs font-bold text-slate-500">TODAY EXPENSES</p><p id="expToday" class="text-xl font-black text-orange-600">0 SSP</p></div>
+<div class="card"><p class="text-xs font-bold text-slate-500">THIS MONTH</p><p id="expMonth" class="text-xl font-black">0 SSP</p></div>
+<div class="card"><p class="text-xs font-bold text-slate-500">THIS MONTH - COUNT</p><p id="expCount" class="text-xl font-black">0</p></div>
+</div>
+<div class="flex gap-2 mt-4"><select id="expFilterCat" class="inp !w-[200px]" onchange="renderExpenses()"><option value="">All Categories</option><option>Rent</option><option>Salaries</option><option>Transport</option><option>Utilities</option><option>Purchase - Stock</option><option>Maintenance</option><option>Other</option></select><select id="expFilterPeriod" class="inp !w-[180px]" onchange="renderExpenses()"><option value="today">Today</option><option value="month">This Month</option><option value="all">All Time</option></select></div>
+<div class="card mt-4 overflow-x-auto"><table><thead><tr><th>Date</th><th>Category</th><th>Description</th><th>Amount</th><th>Paid By</th><th>Staff</th><th>Action</th></tr></thead><tbody id="expTable"></tbody></table></div>
+</div>
+
+<!-- ATTENDANCE & SHIFTS -->
+<div id="page-attendance" class="page hidden">
+<div class="flex justify-between items-center"><div><h1 class="text-2xl font-black">🕐 Attendance & Shifts</h1><p class="text-sm text-slate-500">Daily check-in / check-out, shift hours, Admin manages shifts</p></div><div class="flex gap-2"><button onclick="openShiftConfig()" class="btn-outline !w-auto">⚙️ Manage Shifts - Admin</button><button onclick="manualCheckIn()" class="btn-primary !w-auto px-5">+ Manual Check-In</button></div></div>
+<div class="grid md:grid-cols-3 gap-3 mt-4">
+<div class="card"><p class="text-xs font-bold text-slate-500">PRESENT TODAY</p><p id="attPresent" class="text-xl font-black text-emerald-600">0</p></div>
+<div class="card"><p class="text-xs font-bold text-slate-500">TOTAL SHIFTS CONFIGURED</p><p id="attShiftsCount" class="text-xl font-black">0</p></div>
+<div class="card"><p class="text-xs font-bold text-slate-500">TOTAL HOURS TODAY</p><p id="attHours" class="text-xl font-black">0 hrs</p></div>
+</div>
+<div class="card mt-4"><h3 class="font-black">📋 Shifts Configuration - Admin Only</h3><div id="shiftsList" class="mt-3"></div></div>
+<div class="card mt-4 overflow-x-auto"><h3 class="font-black mb-2">📅 Attendance Log</h3><table><thead><tr><th>Date</th><th>Staff</th><th>Shift</th><th>Check-In</th><th>Check-Out</th><th>Hours</th><th>Opening Cash</th><th>Closing Cash</th><th>Status</th><th>Action</th></tr></thead><tbody id="attTable"></tbody></table></div>
+</div>
 
 <!-- REPORTS -->
-<div id="page-reports" class="page hidden"><div class="card">
-  <div class="flex gap-2 flex-wrap"><button onclick="showReport('balance')" class="btn btn-blue">Balance Sheet</button><button onclick="showReport('receipts')" class="btn btn-blue">Receipts & Payments</button><button onclick="showReport('cashflow')" class="btn btn-blue">Cashflows</button><button onclick="showReport('equity')" class="btn btn-blue">Changes in Equity</button><button onclick="printReceipt()" class="btn btn-gray">Print Report</button></div>
-  <div id="reportContent" class="mt-3 print-area"></div>
+<div id="page-reports" class="page hidden">
+<div class="flex justify-between items-center"><div><h1 class="text-2xl font-black">📊 Financial Reports & All Reports</h1><p class="text-sm text-slate-500">Sales, Profit, Expenses, Debts, Inventory, Attendance - Professional Print</p></div><button onclick="printReport()" class="btn-dark !w-auto px-5">🖨️ Print Report</button></div>
+<div class="flex flex-wrap gap-2 mt-4 no-print">
+<select id="repType" class="inp !w-[220px]" onchange="renderReports()"><option value="financial">Financial Summary</option><option value="sales">Sales Report</option><option value="profit">Profit Report</option><option value="expenses">Expenses Report</option><option value="debts">Debts Report</option><option value="inventory">Inventory Report</option><option value="attendance">Attendance Report</option></select>
+<select id="repPeriod" class="inp !w-[180px]" onchange="renderReports()"><option value="today">Today</option><option value="week">This Week</option><option value="month">This Month</option><option value="all">All Time</option></select>
+<button onclick="renderReports()" class="btn-outline !w-auto">🔄 Refresh</button><button onclick="exportReportsCSV()" class="btn-outline !w-auto">📥 Export CSV</button>
+</div>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-4 no-print">
+<div class="card"><p class="text-xs font-bold text-slate-500">TOTAL SALES</p><p id="repSales" class="text-lg font-black text-emerald-600">0 SSP</p></div>
+<div class="card"><p class="text-xs font-bold text-slate-500">TOTAL COST</p><p id="repCost" class="text-lg font-black text-red-600">0 SSP</p></div>
+<div class="card"><p class="text-xs font-bold text-slate-500">TOTAL EXPENSES</p><p id="repExp" class="text-lg font-black text-orange-600">0 SSP</p></div>
+<div class="card"><p class="text-xs font-bold text-slate-500">NET PROFIT</p><p id="repProfit" class="text-lg font-black text-blue-600">0 SSP</p></div>
+</div>
+<div class="card mt-4"><div id="reportContent"></div></div>
+</div>
+
+<!-- SETTINGS - ADMIN ONLY -->
+<div id="page-settings" class="page hidden">
+<h1 class="text-2xl font-black">⚙️ Settings - Admin Only</h1><p class="text-sm text-slate-500">Only Admin can change exchange rate, pharmacy info, and shifts.</p>
+<div class="grid md:grid-cols-2 gap-4 mt-4">
+<div class="card">
+<h3 class="font-black">🏥 Pharmacy Info</h3>
+<label class="text-xs font-bold">Pharmacy Name</label><input id="setName" class="inp">
+<label class="text-xs font-bold">Phone</label><input id="setPhone" class="inp">
+<label class="text-xs font-bold">Location</label><input id="setLocation" class="inp">
+<label class="text-xs font-bold">Currency</label><select id="setCurrency" class="inp"><option>SSP</option><option>USD</option><option>KES</option><option>UGX</option></select>
+</div>
+<div class="card !bg-yellow-50 border-yellow-200">
+<h3 class="font-black">💱 Exchange Rate - Admin Only</h3><p class="text-xs text-slate-500">1 USD = ? SSP - This changes all USD prices automatically.</p>
+<label class="text-xs font-bold">1 USD = (SSP)</label><input id="setRate" type="number" class="inp" placeholder="6048">
+<p class="text-xs text-slate-500 mt-1">Example: If you set 6200, all products will show USD price = SSP / 6200</p>
+<label class="text-xs font-bold">Tax %</label><input id="setTax" type="number" class="inp" value="0">
+</div>
+<div class="card">
+<h3 class="font-black">🔐 Admin Login</h3>
+<label class="text-xs font-bold">Admin Email</label><input id="setAdminEmail" class="inp">
+<label class="text-xs font-bold">Admin Password</label><input id="setAdminPass" class="inp">
+</div>
+<div class="card">
+<h3 class="font-black">👥 Staff Management</h3>
+<label class="text-xs font-bold">Staff Name</label><input id="newStaffName" class="inp" placeholder="e.g. John Deng">
+<label class="text-xs font-bold">PIN - 4 digits</label><input id="newStaffPin" class="inp" placeholder="1234" maxlength="4">
+<label class="text-xs font-bold">Role</label><select id="newStaffRole" class="inp"><option>Cashier</option><option>Pharmacist</option><option>Assistant</option></select>
+<button onclick="addStaff()" class="btn-primary mt-2">+ Add Staff</button>
+<div id="staffList" class="mt-3 text-sm"></div>
+</div>
+</div>
+<div class="flex gap-2 mt-4">
+<button onclick="saveSettings()" class="btn-primary !w-auto px-8">💾 Save All Settings</button>
+<button onclick="backupData()" class="btn-outline !w-auto">💾 Backup Data</button>
+<button onclick="restoreDataPrompt()" class="btn-outline !w-auto">📂 Restore Backup</button>
+<button onclick="resetAllData()" class="btn-outline !w-auto !text-red-600 !border-red-200">⚠️ Reset System</button>
+</div>
+<div class="card mt-4"><h3 class="font-black">ℹ️ System Info</h3><p class="text-sm text-slate-500">odù V13 PRO • Active Care Pharmacy • Works Offline & Online • Auto Sync to Firebase • Odoo Style Inventory • Drug Safety Checks • Financial Reports • Print Ready</p><p class="text-xs text-slate-400 mt-1" id="sysInfo">Storage: Local + Firebase</p></div>
+</div>
+
+</main>
+</div>
+</div>
+
+<!-- MODALS -->
+<div id="customerModal" class="hidden fixed inset-0 bg-black/60 z-[100] flex items-center justify-center p-4"><div class="bg-white rounded-3xl w-full max-w-md p-6">
+<h2 class="text-xl font-black">+ New Customer</h2>
+<label class="text-xs font-bold">Full Name *</label><input id="cName" class="inp" placeholder="Customer name">
+<label class="text-xs font-bold">Phone</label><input id="cPhone" class="inp" placeholder="+211 ...">
+<label class="text-xs font-bold">Address</label><input id="cAddress" class="inp" placeholder="Juba...">
+<label class="text-xs font-bold">Credit Limit (SSP)</label><input id="cLimit" type="number" class="inp" value="100000">
+<button onclick="saveCustomer()" class="btn-primary mt-4">Save Customer</button>
+<button onclick="document.getElementById('customerModal').classList.add('hidden')" class="w-full text-slate-500 text-sm mt-2">Cancel</button>
 </div></div>
 
-<!-- STAFF -->
-<div id="page-staff" class="page hidden"><div class="card">
-  <button onclick="addStaff()" class="btn btn-green">+ Add Staff</button><button onclick="changePin()" class="btn btn-blue">Change Admin PIN</button><button onclick="openFirebaseSetup()" class="btn btn-gray">Firebase Setup</button>
-  <div id="staffTable" class="mt-3"></div>
-  <h3 class="mt-4 font-bold">Audit Log</h3><div id="auditTable" class="mt-2 text-sm"></div>
-  <h3 class="mt-4 font-bold">Announcements</h3><div class="flex gap-2 mt-2"><input id="annTitle" class="input" placeholder="Announcement Title"><input id="annPdf" type="file" accept="application/pdf" class="input"><button onclick="addAnnouncement()" class="btn btn-green">Upload</button></div><div id="announcementsTable" class="mt-2"></div>
+<div id="expenseModal" class="hidden fixed inset-0 bg-black/60 z-[100] flex items-center justify-center p-4"><div class="bg-white rounded-3xl w-full max-w-md p-6">
+<h2 class="text-xl font-black">+ Add Expense</h2>
+<label class="text-xs font-bold">Category</label><select id="eCat" class="inp"><option>Rent</option><option>Salaries</option><option>Transport</option><option>Utilities</option><option>Purchase - Stock</option><option>Maintenance</option><option>Other</option></select>
+<label class="text-xs font-bold">Description</label><input id="eDesc" class="inp" placeholder="e.g. Shop rent, Fuel...">
+<label class="text-xs font-bold">Amount (SSP)</label><input id="eAmt" type="number" class="inp" placeholder="0">
+<label class="text-xs font-bold">Paid By</label><select id="ePaidBy" class="inp"><option>Cash</option><option>Mobile Money</option><option>Bank</option></select>
+<button onclick="saveExpense()" class="btn-primary mt-4">Save Expense</button>
+<button onclick="document.getElementById('expenseModal').classList.add('hidden')" class="w-full text-slate-500 text-sm mt-2">Cancel</button>
 </div></div>
 
-<!-- SHIFTS -->
-<div id="page-shifts" class="page hidden"><div class="card">
-  <p>Current Shift: <b id="shiftRate">5754</b> SSP Rate</p>
-  <div class="grid md:grid-cols-2 gap-2"><input id="shiftCashCounted" type="number" class="input" placeholder="Cash Counted SSP"><input id="shiftNote" class="input" placeholder="Shift Note"><button onclick="closeShift()" class="btn btn-green">Close Shift</button></div>
-  <div id="shiftsTable" class="mt-3"></div>
+<div id="shiftConfigModal" class="hidden fixed inset-0 bg-black/60 z-[100] flex items-center justify-center p-4"><div class="bg-white rounded-3xl w-full max-w-md p-6">
+<h2 class="text-xl font-black">⚙️ Manage Shifts - Admin Only</h2><p class="text-xs text-slate-500">Admin adds shift name, start, end, hours are auto-calculated.</p>
+<label class="text-xs font-bold">Shift Name</label><input id="sName" class="inp" placeholder="Morning Shift">
+<div class="grid grid-cols-2 gap-2"><div><label class="text-xs font-bold">Start Time</label><input id="sStart" type="time" class="inp" value="08:00"></div><div><label class="text-xs font-bold">End Time</label><input id="sEnd" type="time" class="inp" value="16:00"></div></div>
+<p class="text-xs text-slate-500 mt-2">Hours will be calculated automatically, including overnight shifts.</p>
+<button onclick="saveShiftConfig()" class="btn-primary mt-4">Add Shift</button>
+<div id="shiftConfigList" class="mt-3 text-sm"></div>
+<button onclick="document.getElementById('shiftConfigModal').classList.add('hidden')" class="w-full text-slate-500 text-sm mt-2">Close</button>
 </div></div>
 
-<!-- SETTINGS -->
-<div id="page-settings" class="page hidden"><div class="card">
-  <label>Exchange Rate (1 USD = ? SSP)</label><div class="flex gap-2 mt-1"><input id="exchangeRateInput" type="number" class="input"><button onclick="updateExchangeRate()" class="btn btn-green">Update Rate</button></div>
-  <p class="text-xs mt-2">Last Changed: <span id="rateLastChanged">-</span> • History: <span id="rateHistoryLabel"></span></p>
-  <div class="mt-4"><label>Upload Staff Photo</label><input type="file" accept="image/*" class="input" onchange="uploadStaffPhoto(event)"></div>
+<div id="collectModal" class="hidden fixed inset-0 bg-black/60 z-[100] flex items-center justify-center p-4"><div class="bg-white rounded-3xl w-full max-w-md p-6">
+<h2 class="text-xl font-black">💰 Collect Debt</h2><p id="collectCust" class="font-bold"></p><p id="collectBal" class="text-sm text-slate-500"></p>
+<label class="text-xs font-bold">Amount to Collect (SSP)</label><input id="collectAmt" type="number" class="inp">
+<input type="hidden" id="collectId">
+<button onclick="confirmCollect()" class="btn-primary mt-4">Confirm Collection</button>
+<button onclick="document.getElementById('collectModal').classList.add('hidden')" class="w-full text-slate-500 text-sm mt-2">Cancel</button>
 </div></div>
 
-</main></div></div>
-<script>
-/* ============ ODU V11.2 - PIN ONLY - ENGLISH - PART 4A ============ */
-function escapeHtml(s){ if(s==null) return ''; return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
-async function hashPin(pin){ try{ const buf=await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(pin)+'odu-salt-v11')); return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join(''); }catch(e){ return 'hash-'+String(pin); } }
-async function migratePins(){ let changed=false; for(let s of state.staff){ if(s.pin && !s.pinHash){ s.pinHash=await hashPin(s.pin); delete s.pin; changed=true; } } if(changed){ localStorage.setItem('odu_v10_state', JSON.stringify(state)); } }
-let state = JSON.parse(localStorage.getItem('odu_v10_state')||'null') || {
-  pharmacy:{name:'Active Care Pharmacy',address:'Juba, South Sudan',phone:''},
-  rate:5754, rateHistory:[], version:1, adminPinChanged:false,
-  drugs:[
-    {id:'d1',name:'Panadol Extra',trade:'Panadol Extra',generic:'Paracetamol 500mg',barcode:'123456',cat:'Analgesic',cost:0.30,sale:0.55,stock:100,expiry:'2027-06-01',allergy:'',interaction:'',maxDose:'4g/day Paracetamol'},
-    {id:'d2',name:'Amoxicillin 500mg',trade:'Amoxil',generic:'Amoxicillin',barcode:'123457',cat:'Antibiotic',cost:0.50,sale:0.83,stock:80,expiry:'2027-03-01',allergy:'Penicillin',interaction:'Warfarin',rxOnly:true},
-    {id:'d3',name:'Coartem 20/120',trade:'Coartem',generic:'Artemether / Lumefantrine',barcode:'123458',cat:'Antimalarial',cost:1.40,sale:2.17,stock:50,expiry:'2027-01-01',allergy:'',interaction:''},
-    {id:'d4',name:'Cipro 500mg',trade:'Cipro',generic:'Ciprofloxacin',barcode:'123459',cat:'Antibiotic',cost:0.60,sale:0.90,stock:60,expiry:'2027-05-01',allergy:'',interaction:'Antacids',rxOnly:true},
-    {id:'d5',name:'Vitamin C 1000',trade:'Vit C',generic:'Ascorbic Acid',barcode:'123460',cat:'Vitamins',cost:0.25,sale:0.43,stock:120,expiry:'2028-01-01',allergy:'',interaction:''}
-  ],
-  dictionary:[
-    {drug:'Paracetamol 500mg',use:'Pain & Fever',dose:'500-1000mg every 6h, max 4g/day',allergy:'Rare',interaction:'Warfarin',warn:'Safe at normal dose'},
-    {drug:'Amoxicillin 500mg',use:'Bacterial infections',dose:'500mg every 8h',allergy:'HIGH - Penicillin allergy',interaction:'Warfarin, Allopurinol',warn:'STOP if rash / swelling'},
-    {drug:'Artemether / Lumefantrine',use:'Malaria',dose:'4 tabs twice daily x 3 days',allergy:'Low',interaction:'Grapefruit',warn:'Take with fatty food'}
-  ],
-  customers:[{id:'c1',name:'Walk-in Customer',phone:'',debt:0}],
-  staff:[{id:'s1',name:'Admin',role:'Admin',pin:'1234'},{id:'s2',name:'Ahmed - Pharmacist',role:'Pharmacist',pin:'1111'},{id:'s3',name:'Sara - Cashier',role:'Cashier',pin:'2222'}],
-  sales:[], debts:[], suppliers:[{id:'sup1',name:'Juba Pharma Supplier',phone:''}], purchases:[], expenses:[], prescriptions:[], audit:[], shifts:[], announcements:[]
-};
-let cart = [];
-let currentUser=null, currentRole='Admin', currentShift='Morning', riskyConfirmed=false, lastCloudVersion=0, pendingAdminLogin=null;
-migratePins();
-function hideEmailLogin(){
-  ['loginEmail','loginPass'].forEach(id=>{ let e=document.getElementById(id); if(e && e.parentElement) e.parentElement.style.display='none'; });
-  let btns=document.querySelectorAll('button'); btns.forEach(b=>{ if(b.textContent.includes('Login with Email')||b.textContent.includes('Forgot')) b.style.display='none'; });
-  let title=document.getElementById('loginTitle'); if(title) title.textContent='Staff Login - PIN Only';
+<div id="endShiftModal" class="hidden fixed inset-0 bg-black/60 z-[100] flex items-center justify-center p-4"><div class="bg-white rounded-3xl w-full max-w-md p-6">
+<h2 class="text-xl font-black">🔒 End Shift - Check-Out</h2>
+<p class="text-sm text-slate-500">Enter closing cash to close attendance.</p>
+<label class="text-xs font-bold">Closing Cash in Drawer (SSP)</label><input id="endCash" type="number" class="inp" placeholder="0">
+<div id="endShiftSummary" class="text-sm mt-3 bg-emerald-50 p-3 rounded-xl"></div>
+<button onclick="confirmEndShift()" class="btn-primary mt-4">Confirm Check-Out & Logout</button>
+<button onclick="document.getElementById('endShiftModal').classList.add('hidden')" class="w-full text-slate-500 text-sm mt-2">Cancel</button>
+</div></div>
+
+<div id="stockAdjustModal" class="hidden fixed inset-0 bg-black/60 z-[100] flex items-center justify-center p-4"><div class="bg-white rounded-3xl w-full max-w-md p-6">
+<h2 class="text-xl font-black">📦 Stock Adjustment - Odoo</h2>
+<label class="text-xs font-bold">Product</label><select id="adjProduct" class="inp"></select>
+<label class="text-xs font-bold">Adjustment Type</label><select id="adjType" class="inp"><option value="add">Add Stock - Receipt</option><option value="remove">Remove Stock - Damage / Expired</option><option value="set">Set Exact Quantity - Stock Count</option></select>
+<label class="text-xs font-bold">Quantity</label><input id="adjQty" type="number" class="inp" value="0">
+<label class="text-xs font-bold">Reason</label><input id="adjReason" class="inp" placeholder="e.g. Stock count, Damaged...">
+<button onclick="confirmAdjust()" class="btn-primary mt-4">Confirm Adjustment</button>
+<button onclick="document.getElementById('stockAdjustModal').classList.add('hidden')" class="w-full text-slate-500 text-sm mt-2">Cancel</button>
+</div></div>
+
+<!-- PRINT AREA -->
+<div id="printArea" class="hidden"></div>
+<input type="file" id="restoreFile" accept=".json" class="hidden" onchange="handleRestore(event)"><script>
+// ===== PART 4A - odù V13 FINAL JS =====
+let html5Qr=null;
+function showPage(page,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));
+  let t=document.getElementById('page-'+page); if(t) t.classList.remove('hidden');
+  document.querySelectorAll('.nav-link').forEach(n=>n.classList.remove('active'));
+  if(el) el.classList.add('active'); else { let n=document.querySelector('[data-page="'+page+'"]'); if(n) n.classList.add('active'); }
+  let titles={dashboard:'Dashboard',pos:'Point of Sale',inventory:'Inventory - Odoo Style',dictionary:'Pharmacy Dictionary',customers:'Customers & Debts',expenses:'Expenses',attendance:'Attendance & Shifts',reports:'Financial Reports',settings:'Settings - Admin Only'};
+  let pt=document.getElementById('pageTitle'); if(pt) pt.textContent=titles[page]||page;
+  document.getElementById('sidebar').classList.remove('open');
+  if(page==='dashboard') renderDashboard(); if(page==='inventory') renderInventory(); if(page==='pos'){ renderPosProducts(); renderCart(); }
+  if(page==='dictionary') renderDictionary(); if(page==='customers') renderCustomers(); if(page==='expenses') renderExpenses();
+  if(page==='attendance') renderAttendance(); if(page==='reports') renderReports(); if(page==='settings') fillSettings();
 }
-async function ensureAnonAuth(){
-  if(!window._fb || !window._fb.auth) return;
-  try{ const {signInAnonymously, onAuthStateChanged, auth}=window._fb;
-    onAuthStateChanged(auth,(u)=>{ if(!u) signInAnonymously(auth).catch(()=>{}); });
-    if(!auth.currentUser) await signInAnonymously(auth);
-  }catch(e){ console.log('Anon auth',e); }
+function toggleDark(){ document.body.classList.toggle('dark'); localStorage.setItem('odu_dark',document.body.classList.contains('dark')?'1':'0'); }
+function syncUI(){ let ok=FB_ENABLED; let dots=[document.getElementById('syncDot'),document.getElementById('syncStatusLogin')]; let texts=[document.getElementById('syncText'),document.getElementById('syncTextLogin')];
+  dots.forEach(d=>{ if(d) d.style.background=ok?'#4ade80':'#facc15'; }); texts.forEach(t=>{ if(t) t.textContent=ok?'Cloud: Connected':'Offline Mode - Local Only'; });
+  let rl=document.getElementById('rateLabel'); if(rl) rl.textContent='1 USD = '+Number(SETTINGS.usdRate).toLocaleString()+' SSP';
+  let rl2=document.getElementById('rateLogin'); if(rl2) rl2.textContent='1 USD = '+Number(SETTINGS.usdRate).toLocaleString()+' SSP';
+  let pn=document.getElementById('loginPharmName'); if(pn) pn.textContent=SETTINGS.name;
+  let pm=document.getElementById('loginPharmMeta'); if(pm) pm.textContent=SETTINGS.location;
+  let si=document.getElementById('sysInfo'); if(si) si.textContent='Storage: '+(FB_ENABLED?'Local + Firebase Cloud':'Local Only')+' | Products: '+DB.inventory.length+' | Sales: '+DB.sales.length+' | Rate: 1 USD = '+SETTINGS.usdRate+' SSP';
 }
-function isExpired(d){ if(!d.expiry) return false; try{ return new Date(d.expiry+'T23:59:59') < new Date(); }catch(e){ return false; } }
-function save(){
-  state.version=(state.version||1)+1; state.updatedAt=new Date().toISOString();
-  let toSave=Object.assign({}, state); delete toSave.cart;
-  localStorage.setItem('odu_v10_state', JSON.stringify(toSave));
-  if(window._fb && window._fb.db){
-    try{ const {doc,setDoc,db}=window._fb; setDoc(doc(db,'pharmacies','active-care-main'), {data:JSON.stringify(toSave), updatedAt:state.updatedAt, version:state.version, rate:state.rate}, {merge:true}); let t=document.getElementById('syncText'); if(t) t.textContent='Firebase - Synced v'+state.version; }catch(e){ console.log('Firestore offline',e); }
-  }
+function doLogin(){
+  let em=document.getElementById('loginEmail').value.trim(); let pw=document.getElementById('loginPass').value;
+  let err=document.getElementById('loginError');
+  if(em.toLowerCase()!==SETTINGS.adminEmail.toLowerCase() || pw!==SETTINGS.adminPass){ err.textContent='Wrong email or password. Default: admin@odu.com / 123456'; err.classList.remove('hidden'); return; }
+  CURRENT_USER={name:'Admin',role:'Admin'}; CURRENT_SHIFT=null;
+  document.getElementById('loginPage').classList.add('hidden'); document.getElementById('appShell').classList.remove('hidden');
+  document.getElementById('currentUserLabel').textContent='Admin (Admin)'; document.getElementById('currentShiftLabel').textContent='Admin - No Shift Required';
+  refreshStaffSelects(); renderAll(); showPage('dashboard',null); syncUI();
 }
-async function loadFromFirebase(){
-  if(!window._fb) return;
-  try{
-    const {doc,getDoc,db,onSnapshot}=window._fb; const ref=doc(db,'pharmacies','active-care-main');
-    const snap=await getDoc(ref);
-    if(snap.exists() && snap.data().data){ let cloud=JSON.parse(snap.data().data); if(cloud && (cloud.version||0)>(state.version||0)){ state=cloud; localStorage.setItem('odu_v10_state', JSON.stringify(state)); lastCloudVersion=cloud.version; renderAll(); } }
-    onSnapshot(ref,(s)=>{ if(!s.exists()||!s.data().data) return; let cVer=s.data().version||0; if(cVer<= (state.version||0)) return; try{ let c=JSON.parse(s.data().data); if(c.version>(state.version||0)){ state=c; localStorage.setItem('odu_v10_state', JSON.stringify(state)); renderAll(); } }catch(e){} });
-  }catch(e){ console.log('Load offline',e); }
+function staffLogin(){
+  let sel=document.getElementById('staffSelect'); let st=DB.staff.find(s=>s.id===sel.value); if(!st){ alert('Select staff first. Add staff in Settings.'); return; }
+  let pin=document.getElementById('staffPin').value; if(pin!==st.pin){ alert('Wrong PIN'); return; }
+  let sh=document.getElementById('shiftSelect'); let shift=DB.shifts.find(s=>s.id==sh.value); if(!shift){ alert('Select shift'); return; }
+  CURRENT_USER={name:st.name,role:st.role,staffId:st.id};
+  document.getElementById('shiftStaffName').textContent=st.name+' - '+st.role;
+  document.getElementById('shiftName').textContent=shift.name+' ('+shift.start+' - '+shift.end+' - '+shift.hours+' hrs)';
+  document.getElementById('shiftTime').textContent=new Date().toLocaleString();
+  document.getElementById('shiftOpeningCash').value='0'; document.getElementById('shiftNotes').value='';
+  document.getElementById('shiftModal').classList.remove('hidden');
+  window._pendingShift=shift; window._pendingStaff=st;
 }
-setTimeout(()=>{ ensureAnonAuth(); loadFromFirebase(); }, 800);
-function fmt(n){ return Math.round(n||0).toLocaleString()+' SSP'; }
-function toSSP(u){ return Math.round((u||0)*state.rate); }
-function toUSD(s){ return ((s||0)/state.rate).toFixed(2); }
-async function logAudit(a,d){
-  let entry={at:new Date().toISOString(),user:currentUser?currentUser.name:'System',role:currentRole,action:a,detail:String(d||'').slice(0,500)};
-  state.audit.unshift(entry); if(state.audit.length>200) state.audit=state.audit.slice(0,200);
-  if(window._fb && window._fb.db){ try{ const {collection,addDoc,db}=window._fb; await addDoc(collection(db,'pharmacies','active-care-main','audit'), entry); }catch(e){} }
-  save();
+function confirmShiftStart(){
+  let shift=window._pendingShift, st=window._pendingStaff; if(!shift) return;
+  let opening=Number(document.getElementById('shiftOpeningCash').value||0);
+  let notes=document.getElementById('shiftNotes').value||'';
+  let rec={id:uid(),staffId:st.id,staffName:st.name,role:st.role,shiftId:shift.id,shiftName:shift.name,date:todayStr(),checkIn:new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}),checkOut:'',hours:0,openingCash:opening,closingCash:0,status:'Present',notes};
+  DB.attendance.push(rec); CURRENT_SHIFT=rec; saveDB();
+  document.getElementById('shiftModal').classList.add('hidden');
+  document.getElementById('loginPage').classList.add('hidden'); document.getElementById('appShell').classList.remove('hidden');
+  document.getElementById('currentUserLabel').textContent=st.name+' ('+st.role+')'; document.getElementById('currentShiftLabel').textContent=shift.name+' - Checked In '+rec.checkIn;
+  refreshStaffSelects(); renderAll(); showPage('pos',null); syncUI();
+  alert('Welcome '+st.name+'! Shift started: '+shift.name+'. Opening Cash: '+fmt(opening));
 }
-function syncRateUI(){
-  ['rateDisplayLogin','sidebarRate','dashRate','posRate','shiftRate','welcomeRate'].forEach(id=>{let e=document.getElementById(id); if(e) e.textContent=state.rate;});
-  document.querySelectorAll('.rateLabel').forEach(e=>e.textContent=state.rate);
-  let inp=document.getElementById('exchangeRateInput'); if(inp) inp.value=state.rate;
-  let h=document.getElementById('rateHistoryLabel'); if(h) h.textContent=state.rate+' SSP';
-  let l=document.getElementById('rateLastChanged'); if(l&&state.rateHistory.length) l.textContent=new Date(state.rateHistory[state.rateHistory.length-1].at).toLocaleString();
+function endShift(){
+  if(!CURRENT_SHIFT){ document.getElementById('loginPage').classList.remove('hidden'); document.getElementById('appShell').classList.add('hidden'); CURRENT_USER=null; return; }
+  let salesToday=DB.sales.filter(s=>s.date===todayStr() && s.staff===CURRENT_USER.name).reduce((a,s)=>a+Number(s.total||0),0);
+  document.getElementById('endShiftSummary').innerHTML='<b>Staff:</b> '+esc(CURRENT_USER.name)+'<br><b>Shift:</b> '+esc(CURRENT_SHIFT.shiftName)+'<br><b>Opening Cash:</b> '+fmt(CURRENT_SHIFT.openingCash)+'<br><b>Sales This Shift:</b> '+fmt(salesToday)+'<br><b>Expected Cash:</b> '+fmt(Number(CURRENT_SHIFT.openingCash)+salesToday);
+  document.getElementById('endCash').value=''; document.getElementById('endShiftModal').classList.remove('hidden');
 }
-function updateExchangeRate(){ let v=parseFloat(document.getElementById('exchangeRateInput').value); if(!v||v<=0||v>20000) return alert('Enter valid rate 1000 - 20000'); let old=state.rate; state.rate=v; state.rateHistory.push({old,neu:v,by:currentUser?currentUser.name:'Admin',at:new Date().toISOString()}); logAudit('RATE CHANGE',`Rate ${old} -> ${v}`); save(); syncRateUI(); renderAll(); alert(`Rate: ${old} -> ${v} SSP`); }
-function openRateUpdate(){ document.getElementById('rateModalCurrent').textContent=state.rate; document.getElementById('rateModalInput').value=''; document.getElementById('rateModal').classList.remove('hidden'); }
-function confirmRateUpdate(){ let v=parseFloat(document.getElementById('rateModalInput').value); if(!v||v<=0||v>20000) return alert('Enter new market rate 1000-20000'); let old=state.rate; state.rate=v; state.rateHistory.push({old,neu:v,by:currentUser?currentUser.name:'Admin',at:new Date().toISOString()}); logAudit('RATE MARKET',`Market ${old} -> ${v}`); document.getElementById('rateModal').classList.add('hidden'); save(); syncRateUI(); renderAll(); alert(`Done ${old} -> ${v} SSP`); }
-function openFirebaseSetup(){ document.getElementById('firebaseSetupModal').classList.remove('hidden'); }
-async function testFirebase(){ if(!window._fb) return alert('Firebase not loaded - check internet'); try{ const {doc,setDoc,db}=window._fb; await setDoc(doc(db,'pharmacies','active-care-main'),{test:'ok',at:new Date().toISOString()},{merge:true}); alert('Firebase Connected'); }catch(e){ alert('Firebase Error: '+e.message+' - Check Rules'); } }
-async function doLogin(){ return showLoginErr('Email login disabled - Use Staff PIN'); }
-async function forgotPass(){ return alert('Email login disabled - Use Staff PIN'); }
-async function staffLogin(){
-  let sel=document.getElementById('staffSelect'); let st=state.staff.find(s=>s.id===sel.value); let pin=document.getElementById('staffPin').value;
-  if(!st) return showLoginErr('Select staff member'); if(!/^\d{4}$/.test(pin)) return showLoginErr('PIN must be 4 digits');
-  let h=await hashPin(pin); let ok=false;
-  if(st.pinHash) ok=(h===st.pinHash); else if(st.pin) ok=(pin===st.pin);
-  if(!ok) return showLoginErr('Wrong PIN');
-  if(!st.pinHash){ st.pinHash=h; delete st.pin; save(); }
-  if(st.id==='s1' && !state.adminPinChanged){
-    pendingAdminLogin=st;
-    document.getElementById('forcePinModal').classList.remove('hidden');
-    document.getElementById('forceNewPin').value=''; document.getElementById('forceConfirmPin').value='';
-    return;
-  }
-  currentShift=document.getElementById('shiftSelect').value; finishLogin(st,st.role);
+function confirmEndShift(){
+  let closing=Number(document.getElementById('endCash').value||0); if(!CURRENT_SHIFT) return;
+  let rec=DB.attendance.find(a=>a.id===CURRENT_SHIFT.id); if(rec){ rec.checkOut=new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}); rec.closingCash=closing; rec.status='Completed'; rec.hours=calcShiftHours(DB.shifts.find(s=>s.id==rec.shiftId)?.start||'08:00',DB.shifts.find(s=>s.id==rec.shiftId)?.end||'16:00'); }
+  saveDB(); CURRENT_SHIFT=null; CURRENT_USER=null; document.getElementById('endShiftModal').classList.add('hidden');
+  document.getElementById('loginPage').classList.remove('hidden'); document.getElementById('appShell').classList.add('hidden'); alert('Shift ended. Closing Cash: '+fmt(closing)+'. Logged out.');
 }
-async function confirmForcePinChange(){
-  let n=document.getElementById('forceNewPin').value.trim(); let c=document.getElementById('forceConfirmPin').value.trim();
-  if(!/^\d{4}$/.test(n)) return alert('New PIN must be 4 digits');
-  if(n!==c) return alert('PINs do not match - Try again');
-  if(n==='1234') return alert('Cannot use old default PIN 1234 - Choose a new one');
-  let h=await hashPin(n); let admin=state.staff.find(s=>s.id==='s1'); admin.pinHash=h; delete admin.pin; state.adminPinChanged=true; save(); logAudit('ADMIN PIN FORCED CHANGE','Admin changed default PIN on first login');
-  document.getElementById('forcePinModal').classList.add('hidden'); document.getElementById('staffPin').value=''; alert('Admin PIN Changed - Now login with your new PIN'); pendingAdminLogin=null;
+function manualCheckIn(){ let sel=document.getElementById('staffSelect'); if(!sel.value){ alert('Add staff first in Settings'); return; } staffLogin(); }
+
+// DASHBOARD
+function renderDashboard(){
+  let t=todayStr(); let salesToday=DB.sales.filter(s=>s.date===t); let totalToday=salesToday.reduce((a,s)=>a+Number(s.total||0),0);
+  let costToday=salesToday.reduce((a,s)=>a+Number(s.cost||0),0); let expToday=DB.expenses.filter(e=>e.date===t).reduce((a,e)=>a+Number(e.amount||0),0);
+  let profit=totalToday-costToday-expToday;
+  document.getElementById('dashToday').textContent=fmt(totalToday); document.getElementById('dashTodayUsd').textContent=fmtUSD(sspToUsd(totalToday));
+  document.getElementById('dashProfit').textContent=fmt(profit); document.getElementById('dashExp').textContent=fmt(expToday);
+  let debts=DB.customers.reduce((a,c)=>a+Math.max(0,Number(c.balance||0)),0); document.getElementById('dashDebts').textContent=fmt(debts);
+  document.getElementById('dashDebtsCount').textContent=DB.customers.filter(c=>Number(c.balance||0)>0).length+' customers owe';
+  let stockVal=DB.inventory.reduce((a,p)=>a+Number(p.qty||0)*Number(p.cost||0),0); document.getElementById('dashStock').textContent=fmt(stockVal);
+  document.getElementById('dashStockCount').textContent=DB.inventory.length+' items';
+  let low=DB.inventory.filter(p=>Number(p.qty||0)<=Number(p.min||5)); document.getElementById('dashLow').textContent=low.length+' items';
+  let soon=DB.inventory.filter(p=>{ if(!p.expiry) return false; let d=(new Date(p.expiry)-new Date())/(1000*60*60*24); return d>=0&&d<=90; }); document.getElementById('dashExpSoon').textContent=soon.length+' items';
+  document.getElementById('dashShift').textContent=CURRENT_SHIFT?CURRENT_SHIFT.shiftName+' - '+CURRENT_SHIFT.staffName:'No Shift';
+  let navBadge=document.getElementById('navLowBadge'); if(navBadge){ if(low.length>0){ navBadge.textContent=low.length; navBadge.classList.remove('hidden'); } else navBadge.classList.add('hidden'); }
+  let alerts=document.getElementById('dashAlerts'); let html='';
+  if(low.length) html+='<div class="bg-red-50 p-3 rounded-xl mb-2"><b>🔴 Low Stock:</b> '+low.slice(0,5).map(p=>esc(p.name)+' ('+p.qty+')').join(', ')+(low.length>5?' +'+(low.length-5)+' more':'')+'</div>';
+  if(soon.length) html+='<div class="bg-yellow-50 p-3 rounded-xl mb-2"><b>🟡 Expiring Soon:</b> '+soon.slice(0,5).map(p=>esc(p.name)+' - '+p.expiry).join(', ')+'</div>';
+  let out=DB.inventory.filter(p=>Number(p.qty||0)===0); if(out.length) html+='<div class="bg-red-50 p-3 rounded-xl mb-2"><b>🚫 Out of Stock:</b> '+out.map(p=>esc(p.name)).join(', ')+'</div>';
+  if(!html) html='<div class="bg-emerald-50 p-3 rounded-xl text-emerald-700 font-bold">✅ All good - No urgent alerts.</div>';
+  alerts.innerHTML=html;
+  let counts={}; salesToday.forEach(s=>{ s.items.forEach(i=>{ counts[i.name]=(counts[i.name]||0)+Number(i.qty||0); }); });
+  let top=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  document.getElementById('dashTop').innerHTML=top.length?top.map(([n,q],i)=>'<div class="flex justify-between py-1 border-b"><span>'+(i+1)+'. '+esc(n)+'</span><b>'+q+' sold</b></div>').join(''):'<p class="text-slate-400">No sales today yet.</p>';
+  document.getElementById('dashRecent').innerHTML=DB.sales.slice(-6).reverse().map(s=>'<tr><td class="font-bold">'+esc(s.invoice)+'</td><td>'+s.items.length+' items</td><td>'+esc(s.staff||'')+'</td><td>'+esc(s.shift||'')+'</td><td class="font-bold">'+fmt(s.total)+'</td><td><span class="badge badge-blue">'+esc(s.method||'')+'</span></td></tr>').join('')||'<tr><td colspan="6" class="text-center text-slate-400">No sales yet</td></tr>';
 }
-function finishLogin(user,role){ currentUser=user; currentRole=role; document.getElementById('loginPage').classList.add('hidden'); document.getElementById('app').classList.remove('hidden'); document.body.classList.remove('role-cashier'); if(role==='Cashier') document.body.classList.add('role-cashier'); document.getElementById('currentUserLabel').textContent=escapeHtml(user.name); document.getElementById('currentUserRoleLabel').textContent=escapeHtml(role)+' - '+escapeHtml(currentShift); document.getElementById('welcomeName').textContent='Welcome, '+user.name; document.getElementById('welcomeRole').textContent=role; document.getElementById('welcomePharmacy').textContent=state.pharmacy.name; document.getElementById('welcomeModal').classList.remove('hidden'); logAudit('LOGIN',user.name+' as '+role+' Shift '+currentShift); renderAll(); }
-function showLoginErr(m){ let e=document.getElementById('loginError'); e.textContent=m; e.classList.remove('hidden'); }
-function closeWelcome(){ document.getElementById('welcomeModal').classList.add('hidden'); }
-async function doLogout(){ if(window._fb){ try{ await window._fb.signOut(window._fb.auth); }catch(e){} } location.reload(); }
-async function changePin(){ let n=prompt('New Admin PIN (4 digits)'); if(!n||!/^\d{4}$/.test(n)) return alert('PIN must be 4 digits'); state.staff[0].pinHash=await hashPin(n); delete state.staff[0].pin; state.adminPinChanged=true; save(); alert('Admin PIN changed - Hashed'); }
-function showPage(p){ document.querySelectorAll('.page').forEach(el=>el.classList.add('hidden')); let el=document.getElementById('page-'+p); if(el) el.classList.remove('hidden'); renderAll(); window.scrollTo(0,0); }
-function manualSync(){ save(); loadFromFirebase(); alert('Syncing to Firebase...'); }
-function exportAll(){ if(!confirm('Backup contains sensitive data - Keep it private. Export?')) return; let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}); let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='odu-backup-'+new Date().toISOString().slice(0,10)+'.json'; a.click(); }
-function importBackup(e){ let f=e.target.files[0]; if(!f) return; let r=new FileReader(); r.onload=()=>{ try{ let imp=JSON.parse(r.result); if(!imp.drugs||!Array.isArray(imp.drugs)) throw new Error('Invalid'); state=imp; if(!state.version) state.version=1; save(); renderAll(); alert('Backup restored'); }catch(err){ alert('Invalid backup file'); } }; r.readAsText(f); }
-function importMedicinesFile(e){ alert('CSV: Name,Generic,Cost USD,Sale USD,Stock,Expiry'); }
-function saveFirebaseConfig(){ alert('Firebase already connected - active-care-pharmacy-71ce2'); document.getElementById('firebaseSetupModal').classList.add('hidden'); }
-function openAddDrug(){ document.getElementById('addDrugForm').classList.toggle('hidden'); }
-function saveDrug(){
-  let name=document.getElementById('f_name').value.trim(); if(!name||name.length>100) return alert('Enter valid medicine name');
-  let cost=parseFloat(document.getElementById('f_cost').value)||0, sale=parseFloat(document.getElementById('f_sale').value)||0, stock=parseInt(document.getElementById('f_stock').value)||0;
-  if(cost<0||sale<0||stock<0||stock>100000) return alert('Invalid cost / sale / stock');
-  if(sale<cost) if(!confirm('Sale < Cost - You will lose money. Continue?')) return;
-  let d={id:'d'+Date.now(),name:escapeHtml(name),trade:escapeHtml(document.getElementById('f_trade').value||name),generic:escapeHtml(document.getElementById('f_generic').value),barcode:escapeHtml(document.getElementById('f_barcode').value),cat:escapeHtml(document.getElementById('f_cat').value),cost,sale,stock,expiry:document.getElementById('f_expiry').value,allergy:escapeHtml(document.getElementById('f_allergy').value),interaction:escapeHtml(document.getElementById('f_interaction').value)};
-  state.drugs.push(d); logAudit('ADD DRUG',d.name); save(); renderAll(); alert('Saved'); document.getElementById('addDrugForm').classList.add('hidden');
+
+// INVENTORY ODOO
+function renderInventory(){
+  let q=(document.getElementById('invSearch').value||'').toLowerCase(); let cat=document.getElementById('invCat').value; let filt=document.getElementById('invFilter').value;
+  let list=DB.inventory.filter(p=>{ if(q && !( (p.name||'').toLowerCase().includes(q)||(p.barcode||'').toLowerCase().includes(q)||(p.batch||'').toLowerCase().includes(q)||(p.supplier||'').toLowerCase().includes(q) )) return false; if(cat && p.category!==cat) return false; if(filt==='low' && Number(p.qty||0)>Number(p.min||5)) return false; if(filt==='out' && Number(p.qty||0)!==0) return false; if(filt==='expiry'){ if(!p.expiry) return false; let d=(new Date(p.expiry)-new Date())/(1000*60*60*24); if(!(d>=0&&d<=90)) return false; } return true; });
+  document.getElementById('invEmpty').classList.toggle('hidden',list.length>0);
+  document.getElementById('invTable').innerHTML=list.map(p=>{
+    let status=Number(p.qty||0)===0?'<span class="badge badge-red">OUT</span>':Number(p.qty||0)<=Number(p.min||5)?'<span class="badge badge-yellow">LOW</span>':'<span class="badge badge-green">IN STOCK</span>';
+    let exp=p.expiry?esc(p.expiry):'-'; let days=p.expiry?Math.ceil((new Date(p.expiry)-new Date())/(1000*60*60*24)):9999; let expBadge=days<=90&&days>=0?' <span class="badge badge-yellow">EXP '+days+'d</span>':days<0?' <span class="badge badge-red">EXPIRED</span>':'';
+    return '<tr><td><b>'+esc(p.name)+'</b><br><span class="text-xs text-slate-400">'+esc(p.generic||'')+' • '+esc(p.form||'')+'</span></td><td>'+esc(p.barcode||'-')+'<br><span class="text-xs text-slate-400">'+esc(p.sku||'')+'</span></td><td><span class="badge badge-blue">'+esc(p.category||'')+'</span></td><td>'+esc(p.batch||'-')+'<br><span class="text-xs">'+exp+expBadge+'</span></td><td class="font-black">'+p.qty+'</td><td>'+esc(p.uom||'Strip')+'</td><td class="font-bold">'+fmt(p.price)+'<br><span class="text-xs text-slate-400">'+fmtUSD(sspToUsd(p.price))+'</span></td><td>'+fmt(p.cost)+'</td><td>'+status+'</td><td><button onclick="editProduct(\''+p.id+'\')" class="text-emerald-600 font-bold text-xs">Edit</button> <button onclick="deleteProduct(\''+p.id+'\')" class="text-red-600 font-bold text-xs">Delete</button></td></tr>'; }).join('')||'<tr><td colspan="10" class="text-center text-slate-400">No products found</td></tr>';
+  document.getElementById('stockMoves').innerHTML=DB.stockMoves.slice(-8).reverse().map(m=>'<tr><td>'+esc(m.date||'')+'</td><td>'+esc(m.product||'')+'</td><td><span class="badge badge-blue">'+esc(m.type||'')+'</span></td><td class="font-bold">'+esc(m.change||'')+'</td><td>'+esc(m.by||'')+'</td><td>'+esc(m.reason||'')+'</td></tr>').join('')||'<tr><td colspan="6" class="text-center text-slate-400">No stock moves yet</td></tr>';
 }
-function editDrug(id){ let d=state.drugs.find(x=>x.id===id); if(!d) return; let ns=prompt('New Sale USD',d.sale); if(ns!==null){ let v=parseFloat(ns); if(!isNaN(v)&&v>=0) d.sale=v; } let nk=prompt('New Stock',d.stock); if(nk!==null){ let v=parseInt(nk); if(!isNaN(v)&&v>=0) d.stock=v; } logAudit('EDIT DRUG',d.name); save(); renderAll(); }
-function deleteDrug(id){ if(currentRole!=='Admin') return alert('Only Admin can delete'); if(!confirm('Delete this medicine?')) return; state.drugs=state.drugs.filter(x=>x.id!==id); logAudit('DELETE DRUG',id); save(); renderAll(); }
-  const ALLERGY_FAMILY={ 'penicillin':['penicillin','amoxicillin','ampicillin','cloxacillin','augmentin'], 'sulfa':['sulfa','sulfamethoxazole','co-trimoxazole','septrin'], 'aspirin':['aspirin','ibuprofen','diclofenac','nsaid'] };
-function allergyMatches(patientAllergy, drugAllergy){
-  let pa=patientAllergy.toLowerCase(); let da=(drugAllergy||'').toLowerCase();
-  if(!pa||!da) return false; if(da.includes(pa)||pa.includes(da)) return true;
-  for(let fam in ALLERGY_FAMILY){ if(ALLERGY_FAMILY[fam].some(x=>pa.includes(x)) && ALLERGY_FAMILY[fam].some(x=>da.includes(x))) return true; }
-  return false;
+function switchProdTab(t){ ['general','inventory','purchase'].forEach(x=>{ document.getElementById('prodTab'+x.charAt(0).toUpperCase()+x.slice(1)).classList.toggle('hidden',x!==t); document.getElementById('tabBtn'+x.charAt(0).toUpperCase()+x.slice(1)).className=(x===t?'btn-primary !w-auto px-4 !py-2 text-sm':'btn-outline !w-auto px-4 !py-2 text-sm'); }); }
+function syncPriceUsd(){ let p=Number(document.getElementById('pPrice').value||0); document.getElementById('pPriceUsd').value=sspToUsd(p).toFixed(2); let c=Number(document.getElementById('pCost').value||0); if(p>0) document.getElementById('pMargin').value=((p-c)/p*100).toFixed(1)+'%'; }
+function genBarcode(){ document.getElementById('pBarcode').value='890'+Math.floor(1000000000+Math.random()*9000000000); }
+function openProductModal(){ document.getElementById('productModalTitle').textContent='+ New Product - Odoo Style'; document.getElementById('pEditId').value=''; ['pName','pSku','pBarcode','pGeneric','pBatch','pSupplier','pUse','pDose','pWarn'].forEach(id=>document.getElementById(id).value=''); document.getElementById('pQty').value=0; document.getElementById('pMin').value=5; document.getElementById('pMax').value=100; document.getElementById('pPrice').value=''; document.getElementById('pCost').value=''; document.getElementById('pExpiry').value=''; document.getElementById('pPriceUsd').value=''; document.getElementById('pMargin').value=''; switchProdTab('general'); document.getElementById('productModal').classList.remove('hidden'); }
+function closeProductModal(){ document.getElementById('productModal').classList.add('hidden'); }
+function editProduct(id){ let p=DB.inventory.find(x=>x.id===id); if(!p) return; document.getElementById('productModalTitle').textContent='Edit Product - '+p.name; document.getElementById('pEditId').value=p.id; document.getElementById('pName').value=p.name||''; document.getElementById('pSku').value=p.sku||''; document.getElementById('pBarcode').value=p.barcode||''; document.getElementById('pGeneric').value=p.generic||''; document.getElementById('pQty').value=p.qty||0; document.getElementById('pMin').value=p.min||5; document.getElementById('pMax').value=p.max||100; document.getElementById('pPrice').value=p.price||''; document.getElementById('pCost').value=p.cost||''; document.getElementById('pBatch').value=p.batch||''; document.getElementById('pExpiry').value=p.expiry||''; document.getElementById('pSupplier').value=p.supplier||''; document.getElementById('pUse').value=p.use||''; document.getElementById('pDose').value=p.dose||''; document.getElementById('pWarn').value=p.warn||''; document.getElementById('pCat').value=p.category||'Analgesic'; document.getElementById('pForm').value=p.form||'Tablet'; document.getElementById('pUom').value=p.uom||'Strip'; document.getElementById('pLoc').value=p.location||'Main Store'; syncPriceUsd(); switchProdTab('general'); document.getElementById('productModal').classList.remove('hidden'); }
+function saveProduct(){
+  let name=document.getElementById('pName').value.trim(); let price=Number(document.getElementById('pPrice').value||0); let cost=Number(document.getElementById('pCost').value||0);
+  if(!name){ alert('Product Name is required'); return; } if(price<=0){ alert('Sale Price is required'); return; }
+  let editId=document.getElementById('pEditId').value;
+  let data={name,sku:document.getElementById('pSku').value.trim()||('SKU-'+Date.now().toString().slice(-6)),barcode:document.getElementById('pBarcode').value.trim(),category:document.getElementById('pCat').value,generic:document.getElementById('pGeneric').value.trim(),form:document.getElementById('pForm').value,canSell:document.getElementById('pCanSell').checked,canBuy:document.getElementById('pCanBuy').checked,qty:Number(document.getElementById('pQty').value||0),uom:document.getElementById('pUom').value,min:Number(document.getElementById('pMin').value||5),max:Number(document.getElementById('pMax').value||100),location:document.getElementById('pLoc').value,batch:document.getElementById('pBatch').value.trim(),expiry:document.getElementById('pExpiry').value,supplier:document.getElementById('pSupplier').value.trim(),price,cost,use:document.getElementById('pUse').value.trim(),dose:document.getElementById('pDose').value.trim(),warn:document.getElementById('pWarn').value.trim()};
+  if(editId){ let p=DB.inventory.find(x=>x.id===editId); if(p) Object.assign(p,data); } else { data.id=uid(); DB.inventory.push(data); DB.stockMoves.push({date:new Date().toLocaleString(),product:name,type:'Initial Stock',change:'+'+data.qty,by:CURRENT_USER?CURRENT_USER.name:'Admin',reason:'New product created'}); }
+  if(data.use && !DB.dictionary.find(d=>d.name.toLowerCase()===name.toLowerCase())){ DB.dictionary.push({name, generic:data.generic, use:data.use, dose:data.dose, warn:data.warn}); }
+  saveDB(); closeProductModal(); renderInventory(); renderPosProducts(); renderDashboard(); alert('Product saved - Odoo Style!');
 }
-function renderPOS(){
-  let grid=document.getElementById('productGrid'); if(!grid) return;
-  let q=(document.getElementById('posSearch')?.value||'').toLowerCase();
-  let list=state.drugs.filter(d=>(d.name+d.generic+d.trade+d.barcode).toLowerCase().includes(q));
-  grid.innerHTML=list.map(d=>{
-    if(isExpired(d)) return `<div class="card opacity-50"><p class="font-bold text-sm">${escapeHtml(d.name)}</p><p class="text-xs text-red-600 font-bold">EXPIRED - ${escapeHtml(d.expiry)} - Cannot Sell</p></div>`;
-    return `<div class="card cursor-pointer" onclick="addToCart('${d.id}')"><p class="font-bold text-sm">${escapeHtml(d.name)}</p><p class="text-xs text-slate-400">${escapeHtml(d.generic)}</p><p class="text-emerald-600 font-black">${fmt(toSSP(d.sale))}</p><p class="text-xs">Stock: ${d.stock} | USD ${d.sale} ${d.rxOnly?'| Rx Only':''}</p></div>`;
-  }).join('')||'No medicine found';
-  let sel=document.getElementById('posCustomer'); if(sel){ let cur=sel.value; sel.innerHTML='<option value="">Walk-in Customer</option>'+state.customers.map(c=>`<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join(''); sel.value=cur; }
-  let pur=document.getElementById('purDrug'); if(pur) pur.innerHTML=state.drugs.map(d=>`<option value="${d.id}">${escapeHtml(d.name)}</option>`).join('');
-  let ps=document.getElementById('purSupplier'); if(ps) ps.innerHTML=state.suppliers.map(s=>`<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
-  renderCart();
+function deleteProduct(id){ if(!confirm('Delete this product?')) return; DB.inventory=DB.inventory.filter(p=>p.id!==id); saveDB(); renderInventory(); renderDashboard(); }
+function openStockAdjust(){ let sel=document.getElementById('adjProduct'); sel.innerHTML=DB.inventory.map(p=>'<option value="'+p.id+'">'+esc(p.name)+' - Stock: '+p.qty+'</option>').join(''); document.getElementById('stockAdjustModal').classList.remove('hidden'); }
+function confirmAdjust(){ let pid=document.getElementById('adjProduct').value; let p=DB.inventory.find(x=>x.id===pid); if(!p) return; let type=document.getElementById('adjType').value; let q=Number(document.getElementById('adjQty').value||0); let reason=document.getElementById('adjReason').value||'Stock Adjustment'; let old=p.qty; if(type==='add') p.qty+=q; else if(type==='remove') p.qty=Math.max(0,p.qty-q); else p.qty=q; DB.stockMoves.push({date:new Date().toLocaleString(),product:p.name,type:type==='add'?'Add Stock':type==='remove'?'Remove Stock':'Set Quantity',change:old+' → '+p.qty,by:CURRENT_USER?CURRENT_USER.name:'Admin',reason}); saveDB(); document.getElementById('stockAdjustModal').classList.add('hidden'); renderInventory(); renderDashboard(); alert('Stock updated: '+p.name+' '+old+' → '+p.qty); }
+function exportInventoryCSV(){ let rows=[['Name','SKU','Barcode','Category','Qty','UoM','Price SSP','Cost SSP','Batch','Expiry','Supplier']]; DB.inventory.forEach(p=>rows.push([p.name,p.sku,p.barcode,p.category,p.qty,p.uom,p.price,p.cost,p.batch,p.expiry,p.supplier])); downloadCSV(rows,'odu-inventory-'+todayStr()+'.csv'); }
+
+// POS
+function posCat(c){ POS_CAT=c; renderPosProducts(); }
+function renderPosProducts(){
+  let q=(document.getElementById('posSearch').value||'').toLowerCase();
+  let list=DB.inventory.filter(p=>p.canSell!==false && (!POS_CAT||p.category===POS_CAT) && (!q||(p.name||'').toLowerCase().includes(q)||(p.barcode||'').toLowerCase().includes(q)||(p.generic||'').toLowerCase().includes(q)));
+  document.getElementById('posProducts').innerHTML=list.map(p=>{ let low=Number(p.qty||0)<=Number(p.min||5); return '<div class="border rounded-2xl p-3 cursor-pointer hover:shadow-lg hover:border-emerald-300 bg-white '+(Number(p.qty||0)===0?'opacity-50':'')+'" onclick="addToCart(\''+p.id+'\')"><div class="flex justify-between"><span class="badge '+(Number(p.qty||0)===0?'badge-red':low?'badge-yellow':'badge-green')+'">'+(Number(p.qty||0)===0?'OUT':p.qty+' '+esc(p.uom||''))+'</span><span class="text-xs text-slate-400">'+esc(p.category||'')+'</span></div><p class="font-black text-sm mt-2 leading-tight">'+esc(p.name)+'</p><p class="text-xs text-slate-400">'+esc(p.generic||'')+'</p><p class="font-black text-emerald-600 mt-1">'+fmt(p.price)+'</p><p class="text-xs text-slate-400">'+fmtUSD(sspToUsd(p.price))+' • Cost: '+fmt(p.cost)+'</p></div>'; }).join('')||'<p class="col-span-3 text-center text-slate-400 py-6">No products found. Add products in Inventory.</p>';
 }
 function addToCart(id){
-  let d=state.drugs.find(x=>x.id===id); if(!d) return;
-  if(isExpired(d)) return alert('Cannot sell expired medicine: '+d.name+' - Expired '+d.expiry);
-  if(d.stock<=0) return alert('Out of stock');
-  let ex=cart.find(c=>c.id===id); let already=ex?ex.qty:0;
-  if(already+1 > d.stock) return alert('Not enough stock - Only '+d.stock+' left, already '+already+' in cart');
-  if(d.rxOnly && currentRole==='Cashier') if(!confirm('Rx Only - Do you have prescription?')) return;
-  if(ex) ex.qty++; else cart.push({id:d.id,name:d.name,sale:d.sale,cost:d.cost,qty:1,rate:state.rate});
+  let p=DB.inventory.find(x=>x.id===id); if(!p) return; if(Number(p.qty||0)<=0){ alert('Out of stock: '+p.name); return; }
+  let ex=CART.find(c=>c.id===id); if(ex){ if(ex.qty+1>Number(p.qty||0)){ alert('Not enough stock. Available: '+p.qty); return; } ex.qty++; } else CART.push({id:p.id,name:p.name,price:Number(p.price||0),cost:Number(p.cost||0),qty:1,category:p.category||'',generic:p.generic||''});
   renderCart();
 }
-function changeQty(id,delta){ let c=cart.find(x=>x.id===id); if(!c) return; let d=state.drugs.find(x=>x.id===id); if(delta>0 && d && c.qty+1>d.stock) return alert('Not enough stock - Max '+d.stock); c.qty+=delta; if(c.qty<=0) cart=cart.filter(x=>x.id!==id); renderCart(); }
 function renderCart(){
-  let box=document.getElementById('cartList'); if(!box) return;
-  if(!cart.length){ box.innerHTML='Cart empty'; }
-  else box.innerHTML=cart.map(c=>`<div class="flex justify-between py-1"><span>${escapeHtml(c.name)} x ${c.qty}</span><span>${fmt(c.sale*c.qty*c.rate)} <button onclick="changeQty('${c.id}',1)" class="text-green-600">+</button> <button onclick="changeQty('${c.id}',-1)" class="text-red-600">-</button></span></div>`).join('');
-  let sub=cart.reduce((a,c)=>a+c.sale*c.qty*c.rate,0); let disc=Math.min(100,Math.max(0,parseFloat(document.getElementById('discountInput')?.value||0))); let tax=Math.min(100,Math.max(0,parseFloat(document.getElementById('taxInput')?.value||0))); let dAmt=sub*disc/100; let tAmt=(sub-dAmt)*tax/100; let total=sub-dAmt+tAmt;
-  let set=(id,t)=>{let e=document.getElementById(id); if(e) e.textContent=t;};
-  set('cartSubtotal',fmt(sub)); set('cartDiscount','-'+fmt(dAmt)); set('cartTax',fmt(tAmt)); set('cartTotal',fmt(total)); set('cartTotalUSD',toUSD(total)+' USD');
-  window._cartCalc={sub,disc,tax,dAmt,tAmt,total};
+  document.getElementById('cartCount').textContent=CART.reduce((a,c)=>a+c.qty,0);
+  document.getElementById('cartItems').innerHTML=CART.map((c,i)=>'<div class="flex justify-between items-center bg-white p-2 rounded-xl border"><div><p class="font-bold text-sm">'+esc(c.name)+'</p><p class="text-xs text-slate-400">'+fmt(c.price)+' each</p></div><div class="flex items-center gap-1"><button onclick="changeQty('+i+',-1)" class="w-7 h-7 bg-slate-100 rounded-lg font-black">-</button><b class="w-6 text-center">'+c.qty+'</b><button onclick="changeQty('+i+',1)" class="w-7 h-7 bg-emerald-100 rounded-lg font-black">+</button><button onclick="removeCart('+i+')" class="text-red-500 font-bold ml-1">✕</button></div><b class="text-sm">'+fmt(c.price*c.qty)+'</b></div>').join('')||'<p class="text-center text-slate-400 text-sm py-3">Cart is empty - Tap a product to add</p>';
+  let sub=CART.reduce((a,c)=>a+c.price*c.qty,0); let disc=Number(document.getElementById('cartDiscount').value||0); let total=Math.max(0,sub-disc); let paid=Number(document.getElementById('cartPaid').value||0);
+  document.getElementById('cartSub').textContent=fmt(sub); document.getElementById('cartTotal').textContent=fmt(total); document.getElementById('cartTotalUsd').textContent=fmtUSD(sspToUsd(total)); document.getElementById('cartChange').textContent=fmt(paid-total)+' '+(paid>=total?'(Change)':'(Balance Due)');
+  // Drug Safety
+  let alerts=[]; let names=CART.map(c=>c.name); let generics=CART.map(c=>c.generic);
+  DRUG_INTERACTIONS.forEach(rule=>{ let hasA=names.includes(rule.a)||generics.includes(rule.a); let hasB=names.includes(rule.b)||generics.includes(rule.b); if(hasA&&hasB) alerts.push('⚠️ <b>INTERACTION:</b> '+rule.msg); });
+  CART.forEach(c=>{ let lim=DOSE_LIMITS[c.name]; if(lim && c.qty>lim.maxQty) alerts.push('⚠️ <b>DOSE LIMIT:</b> '+lim.msg); });
+  let expired=CART.map(c=>DB.inventory.find(p=>p.id===c.id)).filter(p=>p&&p.expiry&&new Date(p.expiry)<new Date()); if(expired.length) alerts.push('🚨 <b>EXPIRED:</b> '+expired.map(p=>esc(p.name)).join(', ')+' - DO NOT SELL!');
+  document.getElementById('safetyAlerts').innerHTML=alerts.map(a=>'<div class="bg-red-50 border border-red-200 text-red-700 text-xs p-2 rounded-xl mb-1">'+a+'</div>').join('');
 }
-function checkout(mode){
-  if(!cart.length) return alert('Cart empty');
-  for(let c of cart){ let d=state.drugs.find(x=>x.id===c.id); if(!d) return alert('Medicine not found: '+c.name); if(isExpired(d)) return alert('Expired - Cannot sell: '+d.name); if(c.qty>d.stock) return alert('Stock changed - Only '+d.stock+' left for '+d.name+' - Please adjust cart'); }
-  let calc=window._cartCalc||{total:0,sub:0,dAmt:0,tAmt:0,disc:0,tax:0};
-  let total=calc.total; let costSSP=cart.reduce((a,c)=>a+c.cost*c.qty*c.rate,0); let profit=total-costSSP;
-  let custId=document.getElementById('posCustomer').value; let cust=state.customers.find(c=>c.id===custId); let custName=cust?cust.name:'Walk-in';
-  let sale={id:'S'+Date.now(),items:JSON.parse(JSON.stringify(cart)),totalSSP:total,subtotalSSP:calc.sub,discountPct:calc.disc,discountSSP:calc.dAmt,taxPct:calc.tax,taxSSP:calc.tAmt,profitSSP:profit,customer:escapeHtml(custName),rate:cart[0]?.rate||state.rate,mode,at:new Date().toISOString(),user:currentUser?.name||'Admin',shift:currentShift};
-  state.sales.push(sale);
-  cart.forEach(c=>{ let d=state.drugs.find(x=>x.id===c.id); if(d) d.stock=Math.max(0,d.stock-c.qty); });
-  if(mode==='debt'){ let debt={id:'D'+Date.now(),customer:escapeHtml(custName),amount:total,remaining:total,rate:sale.rate,at:new Date().toISOString(),status:'Unpaid'}; state.debts.push(debt); if(cust) cust.debt+=total; logAudit('DEBT SALE',custName+' '+fmt(total)); }
-  logAudit('SALE',custName+' '+fmt(total)+' - '+mode); cart=[]; save(); renderAll();
-  document.getElementById('receiptArea').classList.remove('hidden');
-  document.getElementById('receiptContent').innerHTML = `
-    <div class="print-header"><h1>${state.pharmacy.name}</h1><p>${state.pharmacy.address}</p><div class="line">Receipt No: ${sale.id}</div></div>
-    <div style="display:flex; justify-content:space-between; font-size:13px;"><span>Customer: ${custName}</span><span>Date: ${new Date(sale.at).toLocaleString()}</span></div>
-    <div style="display:flex; justify-content:space-between; font-size:13px;"><span>Cashier: ${currentUser?.name || ''}</span><span>Shift: ${currentShift}</span></div><hr>
-    ${sale.items.map(i=>`<div style="display:flex; justify-content:space-between;"><span>${escapeHtml(i.name)} x ${i.qty}</span><span>${fmt(i.sale*i.qty*i.rate)}</span></div>`).join('')}<hr>
-    <div style="display:flex; justify-content:space-between;"><span>Subtotal</span><span>${fmt(sale.subtotalSSP)}</span></div>
-    <div style="display:flex; justify-content:space-between;"><span>Discount</span><span>${fmt(sale.discountSSP)}</span></div>
-    <div style="display:flex; justify-content:space-between;"><span>Tax</span><span>${fmt(sale.taxSSP)}</span></div>
-    <div class="print-total">Total: ${fmt(total)}</div>
-    <div class="print-footer">Thank you for choosing ${state.pharmacy.name}<div class="sig" style="display:flex; justify-content:space-between; margin-top:28px;"><span>Cashier: ________</span><span>Customer: ________</span></div></div>`;
-  alert(mode==='debt'?'Saved as Debt':'Payment Done');
+function changeQty(i,d){ let c=CART[i]; if(!c) return; let p=DB.inventory.find(x=>x.id===c.id); c.qty+=d; if(c.qty<=0) CART.splice(i,1); else if(p && c.qty>Number(p.qty||0)){ alert('Max stock: '+p.qty); c.qty=Number(p.qty||0); } renderCart(); }
+function removeCart(i){ CART.splice(i,1); renderCart(); }
+function clearCart(){ CART=[]; document.getElementById('cartDiscount').value=0; document.getElementById('cartPaid').value=0; renderCart(); }
+function startBarcode(){ document.getElementById('barcodeBox').classList.remove('hidden'); if(!window.Html5Qrcode){ alert('Scanner needs internet first time'); return; } try{ html5Qr=new Html5Qrcode('qr-reader'); html5Qr.start({facingMode:'environment'},{fps:10,qrbox:250},(txt)=>{ document.getElementById('posSearch').value=txt; renderPosProducts(); let p=DB.inventory.find(x=>x.barcode===txt); if(p){ addToCart(p.id); alert('Found: '+p.name); } stopBarcode(); },()=>{}).catch(()=>{ alert('Camera not available'); }); }catch(e){ alert('Camera error'); } }
+function stopBarcode(){ try{ if(html5Qr) html5Qr.stop().then(()=>html5Qr.clear()); }catch(e){} document.getElementById('barcodeBox').classList.add('hidden'); }
+</script><script>
+// ===== PART 4B - odù V13 FINAL JS - CHECKOUT TO END =====
+function checkout(){ doCheckout(true); }
+function checkoutNoPrint(){ doCheckout(false); }
+function doCheckout(withPrint){
+  if(CART.length===0){ alert('Cart is empty'); return; }
+  let sub=CART.reduce((a,c)=>a+c.price*c.qty,0); let disc=Number(document.getElementById('cartDiscount').value||0); let total=Math.max(0,sub-disc); let paid=Number(document.getElementById('cartPaid').value||0); let method=document.getElementById('posMethod').value; let custId=document.getElementById('posCustomer').value;
+  let expired=CART.map(c=>DB.inventory.find(p=>p.id===c.id)).filter(p=>p&&p.expiry&&new Date(p.expiry)<new Date()); if(expired.length){ if(!confirm('WARNING: Expired products in cart: '+expired.map(p=>p.name).join(', ')+'. Continue anyway?')) return; }
+  if(method==='Credit - Debt' && !custId){ alert('Select a customer for Credit / Debt sale'); return; }
+  if(method!=='Credit - Debt' && paid<total){ if(!confirm('Paid ('+fmt(paid)+') is less than Total ('+fmt(total)+'). Continue as partial / debt?')) return; }
+  let cost=CART.reduce((a,c)=>a+c.cost*c.qty,0);
+  let invoice='INV-'+new Date().getFullYear()+'-'+String(DB.sales.length+1).padStart(4,'0');
+  let sale={id:uid(),invoice,date:todayStr(),time:new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}),items:JSON.parse(JSON.stringify(CART)),subtotal:sub,discount:disc,total,cost,profit:total-cost,paid,change:paid-total,method,customerId:custId||'',customerName:custId?(DB.customers.find(c=>c.id===custId)?.name||'Walk-in'):'Walk-in Customer',staff:CURRENT_USER?CURRENT_USER.name:'Admin',shift:CURRENT_SHIFT?CURRENT_SHIFT.shiftName:'Admin',shiftId:CURRENT_SHIFT?CURRENT_SHIFT.id:''};
+  // Update Stock + Stock Moves
+  CART.forEach(c=>{ let p=DB.inventory.find(x=>x.id===c.id); if(p){ p.qty=Math.max(0,Number(p.qty||0)-c.qty); DB.stockMoves.push({date:new Date().toLocaleString(),product:p.name,type:'Sale - '+invoice,change:'-'+c.qty,by:sale.staff,reason:'POS Sale'}); } });
+  DB.sales.push(sale); LAST_SALE=sale;
+  // Debt handling
+  if(method==='Credit - Debt' || paid<total){ let debtAmt = method==='Credit - Debt' ? total : (total-paid); if(custId){ let cust=DB.customers.find(c=>c.id===custId); if(cust){ cust.balance=(Number(cust.balance||0)+debtAmt); cust.totalDebt=(Number(cust.totalDebt||0)+debtAmt); DB.debts.push({id:uid(),customerId:custId,customerName:cust.name,date:todayStr(),type:'Credit Sale',amount:debtAmt,invoice,by:sale.staff}); } } }
+  if(method!=='Credit - Debt' && custId && paid>total){ /* overpaid - ignore */ }
+  saveDB(); document.getElementById('lastReceiptInfo').textContent=invoice+' - '+fmt(total)+' - '+sale.customerName+' - '+sale.time;
+  let cartCopy=[...CART]; CART=[]; document.getElementById('cartDiscount').value=0; document.getElementById('cartPaid').value=0; renderCart(); renderInventory(); renderDashboard(); renderCustomers();
+  if(withPrint) printReceipt(sale); else alert('Sale completed! '+invoice+' - '+fmt(total));
 }
-function printReceipt(){ window.print(); }
-function sendToPharmacist(){ if(!cart.length) return alert('Cart empty'); let rx={patient:escapeHtml(document.getElementById('posCustomer').value||'Walk-in'),doctor:'POS',medicine:cart.map(c=>escapeHtml(c.name)+' x'+c.qty).join(', '),status:'Pending',at:new Date().toISOString()}; state.prescriptions.push(rx); save(); renderAll(); alert('Sent to Pharmacist'); }
-function checkAllergyInteraction(){
-  let al=(document.getElementById('patientAllergyInput').value||'').trim(); let med=(document.getElementById('patientMedsInput').value||'').trim(); let warns=[];
-  cart.forEach(c=>{ let d=state.drugs.find(x=>x.id===c.id); if(!d) return; if(al && allergyMatches(al,d.allergy)) warns.push(`ALLERGY: ${d.name} - Allergy ${d.allergy} - Family match`); if(med && d.interaction && d.interaction.toLowerCase().includes(med.toLowerCase())) warns.push(`INTERACTION: ${d.name} + ${med}`); });
-  let paraQty=0; cart.forEach(c=>{ let d=state.drugs.find(x=>x.id===c.id); if(d && (d.generic||'').toLowerCase().includes('paracetamol')){ let mg=parseInt((d.generic.match(/(\d+)mg/)||[])[1]||500); paraQty+=mg*c.qty; } });
-  if(paraQty>4000) warns.push(`PARACETAMOL OVERDOSE RISK: Total ${paraQty}mg - Max 4000mg/day`);
-  if(!warns.length){ alert('Safe - No allergy / interaction found'); return; }
-  document.getElementById('allergyWarningBox').classList.remove('hidden'); document.getElementById('allergyWarningText').textContent=warns.join(' | '); riskyConfirmed=false;
+function printReceipt(sale){
+  let rows=sale.items.map(i=>'<tr><td>'+esc(i.name)+'</td><td style="text-align:center">'+i.qty+'</td><td style="text-align:right">'+fmt(i.price)+'</td><td style="text-align:right">'+fmt(i.price*i.qty)+'</td></tr>').join('');
+  let html='<div class="receipt"><div class="receipt-header"><div><h2 style="font-size:28px;font-weight:900">odù</h2><b>'+esc(SETTINGS.name)+'</b><br><span style="font-size:12px">'+esc(SETTINGS.location)+'<br>'+esc(SETTINGS.phone)+'</span></div><div style="text-align:right;font-size:12px"><b>'+esc(sale.invoice)+'</b><br>'+esc(sale.date)+' '+esc(sale.time)+'<br>Staff: '+esc(sale.staff)+'<br>Shift: '+esc(sale.shift)+'</div></div><p style="font-size:13px"><b>Customer:</b> '+esc(sale.customerName)+'<br><b>Payment:</b> '+esc(sale.method)+'</p><table class="receipt-table"><thead><tr><th>Item</th><th style="text-align:center">Qty</th><th style="text-align:right">Price</th><th style="text-align:right">Amount</th></tr></thead><tbody>'+rows+'</tbody></table><div style="text-align:right;font-size:13px;margin-top:8px">Subtotal: '+fmt(sale.subtotal)+'<br>Discount: '+fmt(sale.discount)+'<br><b>Total: '+fmt(sale.total)+' ('+fmtUSD(sspToUsd(sale.total))+')</b><br>Paid: '+fmt(sale.paid)+'<br>Change / Balance: '+fmt(sale.change)+'</div><p style="text-align:center;font-size:11px;margin-top:14px;border-top:1px dashed #ccc;padding-top:8px">Thank you for choosing '+esc(SETTINGS.name)+' - Get Well Soon!<br>odù Pharmacy Pro V13 • Active Care Pharmacy</p></div>';
+  document.getElementById('printArea').innerHTML=html; document.getElementById('printArea').classList.remove('hidden'); window.print(); setTimeout(()=>document.getElementById('printArea').classList.add('hidden'),500);
 }
-function confirmRiskySale(){ riskyConfirmed=true; document.getElementById('allergyWarningBox').classList.add('hidden'); alert('Pharmacist confirmed - You can checkout now'); }
-function cancelRiskySale(){ cart=[]; document.getElementById('allergyWarningBox').classList.add('hidden'); renderCart(); }
-function addPrescription(){ let p=document.getElementById('rxPatient').value.trim(), doc=document.getElementById('rxDoctor').value.trim(), med=document.getElementById('rxMedicine').value.trim(); if(!p||!med) return alert('Enter patient & medicine'); if(p.length>100||med.length>200) return alert('Too long'); state.prescriptions.push({patient:escapeHtml(p),doctor:escapeHtml(doc),medicine:escapeHtml(med),status:'Pending',at:new Date().toISOString()}); logAudit('PRESCRIPTION',p+' - '+med); save(); renderAll(); alert('Sent'); }
-function approveRx(i){ state.prescriptions[i].status='Approved'; logAudit('RX APPROVE',state.prescriptions[i].patient); save(); renderAll(); }
-function rejectRx(i){ state.prescriptions[i].status='Rejected'; save(); renderAll(); }
-function renderDictionary(){
-  let t=document.getElementById('dictionaryTable'); if(!t) return;
-  let q=(document.getElementById('dictSearch')?.value||'').toLowerCase(); let list=state.dictionary.filter(d=>d.drug.toLowerCase().includes(q));
-  t.innerHTML=list.map(d=>`<div class="border-b py-2"><b>${escapeHtml(d.drug)}</b> - ${escapeHtml(d.use)}<br><span class="text-xs">Dose: ${escapeHtml(d.dose)} | Allergy: ${escapeHtml(d.allergy)} | Interaction: ${escapeHtml(d.interaction)} | ${escapeHtml(d.warn)}</span></div>`).join('')||'No drug info';
-  let tot=document.getElementById('dictTotal'); if(tot) tot.textContent=state.dictionary.length; let ac=document.getElementById('dictAllergyCount'); if(ac) ac.textContent=state.dictionary.filter(d=>(d.allergy||'').includes('HIGH')).length;
-}
-function addDictionaryEntry(){ let drug=prompt('Drug Name'); if(!drug||drug.length>100) return; let use=prompt('Use')||''; let dose=prompt('Dose')||''; let allergy=prompt('Allergy risk - HIGH / Low')||''; let inter=prompt('Interaction')||''; state.dictionary.push({drug:escapeHtml(drug),use:escapeHtml(use),dose:escapeHtml(dose),allergy:escapeHtml(allergy),interaction:escapeHtml(inter),warn:'Check patient'}); save(); renderAll(); }
-function addCustomer(){ let n=prompt('Customer Name'); if(!n||n.length>100) return; let ph=prompt('Phone')||''; state.customers.push({id:'c'+Date.now(),name:escapeHtml(n),phone:escapeHtml(ph),debt:0}); save(); renderAll(); }
-function addSupplier(){ let n=prompt('Supplier Name'); if(!n||n.length>100) return; state.suppliers.push({id:'sup'+Date.now(),name:escapeHtml(n),phone:''}); save(); renderAll(); }
-function addPurchase(){ let did=document.getElementById('purDrug').value, sid=document.getElementById('purSupplier').value, qty=parseInt(document.getElementById('purQty').value)||0, cost=parseFloat(document.getElementById('purCost').value)||0; if(!qty||qty<=0||qty>100000||!cost||cost<=0) return alert('Enter valid qty & cost'); let d=state.drugs.find(x=>x.id===did); let s=state.suppliers.find(x=>x.id===sid); if(d) d.stock+=qty; state.purchases.push({drug:d?.name,supplier:s?.name,qty,costUSD:cost,totalUSD:qty*cost,at:new Date().toISOString()}); logAudit('PURCHASE',`${d?.name} x${qty} - ${cost} USD`); save(); renderAll(); alert('Purchase added - Stock updated'); }
-function addExpense(){ let n=prompt('Expense Name - e.g. Rent'); let a=parseFloat(prompt('Amount SSP')); if(!n||!a||a<=0||a>100000000) return; state.expenses.push({name:escapeHtml(n),amount:a,at:new Date().toISOString()}); logAudit('EXPENSE',n+' '+fmt(a)); save(); renderAll(); }
-async function addStaff(){ let n=prompt('Staff Name'); if(!n||n.length>100) return; let r=prompt('Role - Admin / Pharmacist / Cashier','Cashier'); if(!['Admin','Pharmacist','Cashier'].includes(r)) return alert('Invalid role'); let pin=prompt('PIN 4 digits','1234'); if(!/^\d{4}$/.test(pin)) return alert('PIN must be 4 digits'); let h=await hashPin(pin); state.staff.push({id:'s'+Date.now(),name:escapeHtml(n),role:r,pinHash:h}); save(); renderAll(); alert('Staff added - PIN Hashed'); }
-function uploadStaffPhoto(e){ alert('Photo selected - Saved locally'); }
-function addAnnouncement(){ let t=document.getElementById('annTitle').value.trim(); let f=document.getElementById('annPdf').files[0]; if(!t||t.length>100) return alert('Enter valid title'); if(f&&f.size>2*1024*1024) return alert('PDF > 2MB'); if(f&&f.type!=='application/pdf') return alert('Only PDF allowed'); state.announcements.push({title:escapeHtml(t),file:f?escapeHtml(f.name):'',at:new Date().toISOString()}); save(); renderAll(); alert('Announcement uploaded'); }
-function closeShift(){ let counted=parseFloat(document.getElementById('shiftCashCounted').value)||0; if(counted<0) return alert('Invalid cash'); let note=document.getElementById('shiftNote').value; let expected=state.sales.filter(s=>s.shift===currentShift).reduce((a,s)=>a+s.totalSSP,0); state.shifts.push({shift:currentShift,user:currentUser?.name,counted,expected,diff:counted-expected,note:escapeHtml(note),at:new Date().toISOString()}); logAudit('SHIFT CLOSE',currentShift+' Counted '+fmt(counted)+' Expected '+fmt(expected)); save(); renderAll(); alert(`Shift Closed Diff: ${fmt(counted-expected)}`); }
-function showReport(type){
-  let sales=state.sales.reduce((a,s)=>a+s.totalSSP,0); let profit=state.sales.reduce((a,s)=>a+s.profitSSP,0); let exp=state.expenses.reduce((a,x)=>a+x.amount,0); let debts=state.debts.reduce((a,d)=>a+d.remaining,0); let stockUSD=state.drugs.reduce((a,d)=>a+d.stock*d.cost,0); let el=document.getElementById('reportContent'); if(!el) return;
-  if(type==='balance') el.innerHTML=`<b>Balance Sheet</b><br>Assets: Stock ${fmt(toSSP(stockUSD))} + Cash ${fmt(sales-exp)} + Debts to Receive ${fmt(debts)}<br>Equity: Profit ${fmt(profit-exp)}`;
-  if(type==='receipts') el.innerHTML=`<b>Receipts & Payments</b><br>Receipts: Sales ${fmt(sales)}<br>Payments: Expenses ${fmt(exp)}<br>Net: ${fmt(sales-exp)}`;
-  if(type==='cashflow') el.innerHTML=`<b>Cashflows</b><br>Cash In: ${fmt(sales)}<br>Cash Out: ${fmt(exp)}<br>Net Cash: ${fmt(sales-exp)}`;
-  if(type==='equity') el.innerHTML=`<b>Changes in Equity</b><br>Opening: 0<br>Profit: ${fmt(profit-exp)}<br>Closing: ${fmt(profit-exp)}`;
-}
-function renderRest(){
-  let set=(id,html)=>{let e=document.getElementById(id); if(e) e.innerHTML=html;};
-  set('prescriptionsTable', state.prescriptions.map((p,i)=>`<div class="border-b py-2 flex justify-between"><span><b>${escapeHtml(p.patient)}</b> - ${escapeHtml(p.medicine)} - Dr ${escapeHtml(p.doctor)} - ${escapeHtml(p.status)}</span><span><button onclick="approveRx(${i})" class="bg-green-600 text-white px-2 rounded text-xs">Approve</button> <button onclick="rejectRx(${i})" class="bg-red-600 text-white px-2 rounded text-xs">Reject</button></span></div>`).join('')||'No prescriptions');
-  set('debtsTable', state.debts.map((d,i)=>`<div class="border-b py-2 flex justify-between"><span>${escapeHtml(d.customer)} - ${fmt(d.remaining)} / ${fmt(d.amount)} - Rate ${d.rate} - ${escapeHtml(d.status)}</span><button onclick="payDebt(${i})" class="bg-green-600 text-white px-2 rounded text-xs">Pay</button></div>`).join('')||'No debts');
-  set('customersTable', state.customers.map(c=>`<div class="border-b py-1 flex justify-between"><span>${escapeHtml(c.name)} - ${escapeHtml(c.phone)}</span><b>Debt: ${fmt(c.debt)}</b></div>`).join(''));
-  set('suppliersTable', state.suppliers.map(s=>`<div class="border-b py-1">${escapeHtml(s.name)} - ${escapeHtml(s.phone)}</div>`).join(''));
-  set('purchasesTable', state.purchases.map(p=>`<div class="border-b py-1">${escapeHtml(p.drug)} x${p.qty} - ${p.costUSD} USD - Total ${p.totalUSD} USD - ${escapeHtml(p.supplier)}</div>`).join('')||'No purchases');
-  set('expensesTable', state.expenses.map(x=>`<div class="border-b py-1 flex justify-between"><span>${escapeHtml(x.name)}</span><b>${fmt(x.amount)}</b></div>`).join('')||'No expenses');
-  set('staffTable', state.staff.map(s=>`<div class="border-b py-1 flex justify-between"><span>${escapeHtml(s.name)} - ${escapeHtml(s.role)} - PIN: Hashed</span><button onclick="deleteStaff('${s.id}')" class="text-red-600 text-xs">Delete</button></div>`).join(''));
-  set('announcementsTable', state.announcements.map(a=>`<div class="border-b py-1">${escapeHtml(a.title)} - ${escapeHtml(a.file||'No file')} - ${new Date(a.at).toLocaleDateString()}</div>`).join('')||'No announcements');
-  set('auditTable', state.audit.slice(0,50).map(a=>`<div class="border-b py-1">${new Date(a.at).toLocaleString()} - <b>${escapeHtml(a.user)} (${escapeHtml(a.role)})</b> - ${escapeHtml(a.action)} - ${escapeHtml(a.detail)}</div>`).join('')||'No logs');
-  set('shiftsTable', state.shifts.map(s=>`<div class="border-b py-1">${escapeHtml(s.shift)} - ${escapeHtml(s.user)} - Counted ${fmt(s.counted)} - Expected ${fmt(s.expected)} - Diff ${fmt(s.diff)}</div>`).join('')||'No shifts');
-  let pend=state.prescriptions.filter(p=>p.status==='Pending').length; let pa=document.getElementById('pendingRxAlert'); if(pa){ if(pend>0){ pa.classList.remove('hidden'); document.getElementById('pendingRxCount').textContent=pend+' Pending Prescriptions'; } else pa.classList.add('hidden'); }
-}
-function payDebt(i){ let d=state.debts[i]; let amt=parseFloat(prompt('Pay amount SSP',d.remaining)); if(!amt||amt<=0||amt>d.remaining) return alert('Invalid amount - Max '+fmt(d.remaining)); d.remaining-=amt; if(d.remaining<=0.01){ d.remaining=0; d.status='Paid'; } let cust=state.customers.find(c=>c.name===d.customer); if(cust) cust.debt=Math.max(0,cust.debt-amt); logAudit('DEBT PAY',d.customer+' paid '+fmt(amt)); save(); renderAll(); }
-function deleteStaff(id){ if(currentRole!=='Admin') return alert('Only Admin'); if(!confirm('Delete staff?')) return; state.staff=state.staff.filter(s=>s.id!==id); save(); renderAll(); }
-function renderAll(){
-  syncRateUI();
-  let ss=document.getElementById('staffSelect'); if(ss){ ss.innerHTML='<option value="">Select Staff Member</option>'+state.staff.map(s=>`<option value="${s.id}">${escapeHtml(s.name)} - ${escapeHtml(s.role)}</option>`).join(''); }
-  let salesSSP=state.sales.reduce((a,s)=>a+s.totalSSP,0); let profitSSP=state.sales.reduce((a,s)=>a+s.profitSSP,0); let debtsSSP=state.debts.reduce((a,d)=>a+d.remaining,0); let expTotal=state.expenses.reduce((a,x)=>a+x.amount,0);
-  let set=(id,txt)=>{let e=document.getElementById(id); if(e) e.textContent=txt;};
-  set('statSales',fmt(salesSSP)); set('statSalesUSD',toUSD(salesSSP)+' USD'); set('statProfit',fmt(profitSSP)); set('statDebts',fmt(debtsSSP)); set('statCash',fmt(salesSSP-expTotal)); set('statCashUSD',toUSD(salesSSP-expTotal)+' USD'); set('statExpenses',fmt(expTotal)); set('statNetProfit',fmt(profitSSP-expTotal)); set('statAlert',state.drugs.filter(d=>d.stock<10||isExpired(d)||new Date(d.expiry)<new Date(Date.now()+30*864e5)).length);
-  set('recentSales',state.sales.slice(-5).reverse().map(s=>`<div class="flex justify-between border-b py-1"><span>${escapeHtml(s.customer)} - ${new Date(s.at).toLocaleDateString()}</span><b>${fmt(s.totalSSP)}</b></div>`).join('')||'No sales yet');
-  set('topSelling',state.drugs.slice(0,3).map(d=>`<div>${escapeHtml(d.name)} - ${fmt(toSSP(d.sale))} - Stock ${d.stock}</div>`).join(''));
-  set('expiringSoon','<b class="text-orange-600">Expiring Soon:</b><br>'+(state.drugs.filter(d=>new Date(d.expiry)<new Date(Date.now()+30*864e5)).map(d=>`${escapeHtml(d.name)} - ${escapeHtml(d.expiry)}`).join('<br>')||'None'));
-  set('alertsBox',state.drugs.filter(d=>d.stock<10).length?'Low Stock: '+state.drugs.filter(d=>d.stock<10).map(d=>escapeHtml(d.name)).join(', '):'No alerts - Stock OK');
-  let q=(document.getElementById('invSearch')?.value||'').toLowerCase(); let inv=document.getElementById('inventoryTable');
-  if(inv){ let list=state.drugs.filter(d=>(d.name+d.generic+d.trade+d.barcode).toLowerCase().includes(q)); inv.innerHTML=`<table class="w-full text-sm"><tr class="bg-gray-100"><th class="p-2 text-left">Medicine</th><th class="p-2">Cost USD</th><th class="p-2">Sale USD</th><th class="p-2">Sale SSP @${state.rate}</th><th class="p-2">Stock</th><th class="p-2">Expiry</th><th class="p-2">Action</th></tr>${list.map(d=>`<tr class="border-t"><td class="p-2"><b>${escapeHtml(d.name)}</b><br><span class="text-xs text-gray-400">${escapeHtml(d.generic)}</span> ${isExpired(d)?'<span class="text-red-600 font-bold">EXPIRED</span>':''}</td><td class="p-2 text-center">${d.cost}</td><td class="p-2 text-center">${d.sale}</td><td class="p-2 text-center font-bold text-green-600">${fmt(toSSP(d.sale))}</td><td class="p-2 text-center ${d.stock<10?'text-red-600 font-bold':''}">${d.stock}</td><td class="p-2 text-center">${escapeHtml(d.expiry)}</td><td class="p-2 text-center"><button onclick="editDrug('${d.id}')" class="text-blue-600 text-xs">Edit</button> | <button onclick="deleteDrug('${d.id}')" class="text-red-600 text-xs">Delete</button></td></tr>`).join('')}</table>`; }
-  renderPOS(); renderDictionary(); renderRest();
-}
-document.addEventListener('DOMContentLoaded',()=>{ hideEmailLogin(); ensureAnonAuth(); syncRateUI(); renderAll(); let pn=document.getElementById('pharmacyNameDisplay'); if(pn) pn.textContent=state.pharmacy.name; let lp=document.getElementById('loginPharmacyName'); if(lp) lp.textContent=state.pharmacy.name; });
-if('serviceWorker' in navigator){ navigator.serviceWorker.register('./sw.js'); }
-syncRateUI(); renderAll();
+function reprintLast(){ if(!LAST_SALE){ alert('No sale yet'); return; } printReceipt(LAST_SALE); }
+
+// DICTIONARY
+function renderDictionary(){ let q=(document.getElementById('dictSearch').value||'').toLowerCase(); let list=DB.dictionary.filter(d=>(d.name||'').toLowerCase().includes(q)||(d.generic||'').toLowerCase().includes(q)||(d.use||'').toLowerCase().includes(q)); document.getElementById('dictGrid').innerHTML=list.map(d=>'<div class="card"><div class="flex justify-between"><h3 class="font-black">'+esc(d.name)+'</h3><button onclick="deleteDict(\''+esc(d.name)+'\')" class="text-red-500 text-xs font-bold">Delete</button></div><p class="text-xs text-slate-400">Generic: '+esc(d.generic||'')+'</p><p class="text-sm mt-2"><b>Use:</b> '+esc(d.use||'')+'</p><p class="text-sm"><b>Dose:</b> '+esc(d.dose||'')+'</p><div class="bg-yellow-50 border border-yellow-200 p-2 rounded-xl mt-2 text-xs"><b>⚠️ Warnings:</b> '+esc(d.warn||'')+'</div></div>').join('')||'<p class="text-slate-400">No drug info found</p>'; }
+function openDictionaryModal(){ document.getElementById('dictModal').classList.remove('hidden'); }
+function saveDictionary(){ let name=document.getElementById('dName').value.trim(); if(!name){ alert('Drug Name required'); return; } DB.dictionary.push({name,generic:document.getElementById('dGeneric').value.trim(),use:document.getElementById('dUse').value.trim(),dose:document.getElementById('dDose').value.trim(),warn:document.getElementById('dWarn').value.trim()}); saveDB(); document.getElementById('dictModal').classList.add('hidden'); ['dName','dGeneric','dUse','dDose','dWarn'].forEach(id=>document.getElementById(id).value=''); renderDictionary(); }
+function deleteDict(name){ if(!confirm('Delete '+name+'?')) return; DB.dictionary=DB.dictionary.filter(d=>d.name!==name); saveDB(); renderDictionary(); }
+
+// CUSTOMERS & DEBTS
+function renderCustomers(){ let q=(document.getElementById('custSearch').value||'').toLowerCase(); let list=DB.customers.filter(c=>(c.name||'').toLowerCase().includes(q)||(c.phone||'').includes(q)); let totalDebt=list.reduce((a,c)=>a+Math.max(0,Number(c.balance||0)),0); let collected=DB.debts.filter(d=>d.type==='Collection').reduce((a,d)=>a+Number(d.amount||0),0); document.getElementById('custTotalDebt').textContent=fmt(totalDebt); document.getElementById('custCollected').textContent=fmt(collected); document.getElementById('custCount').textContent=list.length; document.getElementById('custTable').innerHTML=list.map(c=>{ let bal=Number(c.balance||0); return '<tr><td><b>'+esc(c.name)+'</b><br><span class="text-xs text-slate-400">'+esc(c.address||'')+'</span></td><td>'+esc(c.phone||'-')+'</td><td>'+fmt(c.totalDebt||0)+'</td><td>'+fmt(Number(c.totalDebt||0)-bal)+'</td><td class="font-black '+(bal>0?'text-red-600':'text-emerald-600')+'">'+fmt(bal)+'</td><td>'+(bal>0?'<span class="badge badge-red">OWES</span>':'<span class="badge badge-green">CLEARED</span>')+'</td><td><button onclick="openCollect(\''+c.id+'\')" class="text-emerald-600 font-bold text-xs">Collect</button> <button onclick="deleteCustomer(\''+c.id+'\')" class="text-red-600 font-bold text-xs">Delete</button></td></tr>'; }).join('')||'<tr><td colspan="7" class="text-center text-slate-400">No customers yet</td></tr>'; document.getElementById('debtTrans').innerHTML=DB.debts.slice(-10).reverse().map(d=>'<tr><td>'+esc(d.date||'')+'</td><td>'+esc(d.customerName||'')+'</td><td><span class="badge '+(d.type==='Collection'?'badge-green':'badge-red')+'">'+esc(d.type||'')+'</span></td><td class="font-bold">'+fmt(d.amount)+'</td><td>'+esc(d.invoice||'-')+'</td><td>'+esc(d.by||'')+'</td></tr>').join('')||'<tr><td colspan="6" class="text-center text-slate-400">No debt transactions</td></tr>'; let sel=document.getElementById('posCustomer'); if(sel){ let cur=sel.value; sel.innerHTML='<option value="">Walk-in Customer</option>'+DB.customers.map(c=>'<option value="'+c.id+'">'+esc(c.name)+' - Balance: '+fmt(c.balance||0)+'</option>').join(''); sel.value=cur; } }
+function openCustomerModal(){ document.getElementById('customerModal').classList.remove('hidden'); }
+function saveCustomer(){ let name=document.getElementById('cName').value.trim(); if(!name){ alert('Name required'); return; } DB.customers.push({id:uid(),name,phone:document.getElementById('cPhone').value.trim(),address:document.getElementById('cAddress').value.trim(),creditLimit:Number(document.getElementById('cLimit').value||0),totalDebt:0,balance:0}); saveDB(); document.getElementById('customerModal').classList.add('hidden'); ['cName','cPhone','cAddress'].forEach(id=>document.getElementById(id).value=''); document.getElementById('cLimit').value=100000; renderCustomers(); alert('Customer added!'); }
+function deleteCustomer(id){ if(!confirm('Delete customer?')) return; DB.customers=DB.customers.filter(c=>c.id!==id); saveDB(); renderCustomers(); }
+function openCollect(id){ let c=DB.customers.find(x=>x.id===id); if(!c) return; document.getElementById('collectCust').textContent=c.name; document.getElementById('collectBal').textContent='Balance: '+fmt(c.balance); document.getElementById('collectAmt').value=Number(c.balance||0); document.getElementById('collectId').value=id; document.getElementById('collectModal').classList.remove('hidden'); }
+function confirmCollect(){ let id=document.getElementById('collectId').value; let amt=Number(document.getElementById('collectAmt').value||0); let c=DB.customers.find(x=>x.id===id); if(!c||amt<=0){ alert('Enter valid amount'); return; } if(amt>Number(c.balance||0)) amt=Number(c.balance||0); c.balance=Number(c.balance||0)-amt; DB.debts.push({id:uid(),customerId:c.id,customerName:c.name,date:todayStr(),type:'Collection',amount:amt,invoice:'-',by:CURRENT_USER?CURRENT_USER.name:'Admin'}); saveDB(); document.getElementById('collectModal').classList.add('hidden'); renderCustomers(); renderDashboard(); alert('Collected '+fmt(amt)+' from '+c.name); }
+
+// EXPENSES
+function renderExpenses(){ let cat=document.getElementById('expFilterCat').value; let per=document.getElementById('expFilterPeriod').value; let t=todayStr(); let list=DB.expenses.filter(e=>{ if(cat && e.category!==cat) return false; if(per==='today' && e.date!==t) return false; if(per==='month' && (e.date||'').slice(0,7)!==t.slice(0,7)) return false; return true; }); let todaySum=DB.expenses.filter(e=>e.date===t).reduce((a,e)=>a+Number(e.amount||0),0); let monthSum=DB.expenses.filter(e=>(e.date||'').slice(0,7)===t.slice(0,7)).reduce((a,e)=>a+Number(e.amount||0),0); document.getElementById('expToday').textContent=fmt(todaySum); document.getElementById('expMonth').textContent=fmt(monthSum); document.getElementById('expCount').textContent=DB.expenses.filter(e=>(e.date||'').slice(0,7)===t.slice(0,7)).length; document.getElementById('expTable').innerHTML=list.slice().reverse().map(e=>'<tr><td>'+esc(e.date||'')+'</td><td><span class="badge badge-blue">'+esc(e.category||'')+'</span></td><td>'+esc(e.desc||'')+'</td><td class="font-bold text-orange-600">'+fmt(e.amount)+'</td><td>'+esc(e.paidBy||'')+'</td><td>'+esc(e.staff||'')+'</td><td><button onclick="deleteExpense(\''+e.id+'\')" class="text-red-600 font-bold text-xs">Delete</button></td></tr>').join('')||'<tr><td colspan="7" class="text-center text-slate-400">No expenses</td></tr>'; }
+function openExpenseModal(){ document.getElementById('expenseModal').classList.remove('hidden'); }
+function saveExpense(){ let desc=document.getElementById('eDesc').value.trim(); let amt=Number(document.getElementById('eAmt').value||0); if(!desc||amt<=0){ alert('Description and Amount required'); return; } DB.expenses.push({id:uid(),date:todayStr(),category:document.getElementById('eCat').value,desc,amount:amt,paidBy:document.getElementById('ePaidBy').value,staff:CURRENT_USER?CURRENT_USER.name:'Admin'}); saveDB(); document.getElementById('expenseModal').classList.add('hidden'); document.getElementById('eDesc').value=''; document.getElementById('eAmt').value=''; renderExpenses(); renderDashboard(); alert('Expense saved!'); }
+function deleteExpense(id){ if(!confirm('Delete expense?')) return; DB.expenses=DB.expenses.filter(e=>e.id!==id); saveDB(); renderExpenses(); }
+
+// ATTENDANCE
+function renderAttendance(){ let t=todayStr(); let todayAtt=DB.attendance.filter(a=>a.date===t); document.getElementById('attPresent').textContent=todayAtt.filter(a=>a.status!=='Completed').length+' / '+todayAtt.length; document.getElementById('attShiftsCount').textContent=DB.shifts.length; document.getElementById('attHours').textContent=todayAtt.reduce((a,x)=>a+Number(x.hours||0),0).toFixed(1)+' hrs'; document.getElementById('shiftsList').innerHTML=DB.shifts.map(s=>'<div class="flex justify-between bg-emerald-50 p-3 rounded-xl mb-2"><span><b>'+esc(s.name)+'</b> - '+esc(s.start)+' to '+esc(s.end)+' ('+s.hours+' hrs)</span><button onclick="deleteShift(\''+s.id+'\')" class="text-red-600 font-bold text-xs">Delete</button></div>').join('')||'No shifts'; document.getElementById('attTable').innerHTML=DB.attendance.slice().reverse().slice(0,30).map(a=>'<tr><td>'+esc(a.date||'')+'</td><td>'+esc(a.staffName||'')+'</td><td>'+esc(a.shiftName||'')+'</td><td>'+esc(a.checkIn||'')+'</td><td>'+esc(a.checkOut||'-')+'</td><td>'+(a.hours||0)+' hrs</td><td>'+fmt(a.openingCash||0)+'</td><td>'+fmt(a.closingCash||0)+'</td><td><span class="badge '+(a.status==='Completed'?'badge-green':'badge-yellow')+'">'+esc(a.status||'')+'</span></td><td>'+(a.status!=='Completed'?'<button onclick="forceCheckout(\''+a.id+'\')" class="text-red-600 font-bold text-xs">Check-Out</button>':'-')+'</td></tr>').join('')||'<tr><td colspan="10" class="text-center text-slate-400">No attendance yet</td></tr>'; }
+function openShiftConfig(){ document.getElementById('shiftConfigModal').classList.remove('hidden'); renderShiftConfigList(); }
+function renderShiftConfigList(){ document.getElementById('shiftConfigList').innerHTML=DB.shifts.map(s=>'<div class="flex justify-between py-1 border-b"><span>'+esc(s.name)+' - '+esc(s.start)+' to '+esc(s.end)+' ('+s.hours+' hrs)</span><button onclick="deleteShift(\''+s.id+'\')" class="text-red-600 text-xs font-bold">Delete</button></div>').join(''); }
+function saveShiftConfig(){ let name=document.getElementById('sName').value.trim(); if(!name){ alert('Shift name required'); return; } let start=document.getElementById('sStart').value||'08:00'; let end=document.getElementById('sEnd').value||'16:00'; let hrs=calcShiftHours(start,end); DB.shifts.push({id:uid(),name,start,end,hours:Number(hrs.toFixed(1))}); saveDB(); document.getElementById('sName').value=''; renderShiftConfigList(); renderAttendance(); refreshStaffSelects(); alert('Shift added: '+name+' - '+hrs.toFixed(1)+' hrs'); }
+function deleteShift(id){ if(!confirm('Delete shift?')) return; DB.shifts=DB.shifts.filter(s=>s.id!=id); saveDB(); renderAttendance(); refreshStaffSelects(); }
+function forceCheckout(id){ let a=DB.attendance.find(x=>x.id===id); if(!a) return; let closing=prompt('Enter Closing Cash for '+a.staffName, a.openingCash||0); if(closing===null) return; a.checkOut=new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}); a.closingCash=Number(closing||0); a.status='Completed'; a.hours=calcShiftHours(DB.shifts.find(s=>s.id==a.shiftId)?.start||'08:00',DB.shifts.find(s=>s.id==a.shiftId)?.end||'16:00'); saveDB(); renderAttendance(); }
+
+// REPORTS
+function getPeriodRange(per){ let t=new Date(); if(per==='today') return [todayStr(),todayStr()]; if(per==='week'){ let d=new Date(); d.setDate(d.getDate()-7); return [d.toISOString().slice(0,10),todayStr()]; } if(per==='month') return [todayStr().slice(0,7)+'-01',todayStr()]; return ['0000-00-00','9999-12-31']; }
+function renderReports(){ let type=document.getElementById('repType').value; let per=document.getElementById('repPeriod').value; let [from,to]=getPeriodRange(per); let sales=DB.sales.filter(s=>s.date>=from&&s.date<=to); let total=sales.reduce((a,s)=>a+Number(s.total||0),0); let cost=sales.reduce((a,s)=>a+Number(s.cost||0),0); let exps=DB.expenses.filter(e=>e.date>=from&&e.date<=to).reduce((a,e)=>a+Number(e.amount||0),0); let profit=total-cost-exps; document.getElementById('repSales').textContent=fmt(total); document.getElementById('repCost').textContent=fmt(cost); document.getElementById('repExp').textContent=fmt(exps); document.getElementById('repProfit').textContent=fmt(profit); let c=document.getElementById('reportContent'); let html=''; if(type==='financial'){ html='<div class="report-header"><div><h3 class="font-black text-lg">'+esc(SETTINGS.name)+' - Financial Summary</h3><p class="text-xs opacity-80">'+from+' to '+to+'</p></div><b>odù V13</b></div><div class="grid grid-cols-2 gap-3 mt-4 text-sm"><div class="bg-emerald-50 p-3 rounded-xl">Total Sales<br><b>'+fmt(total)+'</b></div><div class="bg-red-50 p-3 rounded-xl">Total Cost<br><b>'+fmt(cost)+'</b></div><div class="bg-orange-50 p-3 rounded-xl">Total Expenses<br><b>'+fmt(exps)+'</b></div><div class="bg-blue-50 p-3 rounded-xl">Net Profit<br><b>'+fmt(profit)+'</b></div></div><p class="text-xs text-slate-400 mt-3">Formula: Profit = Sales - Cost - Expenses • Rate: 1 USD = '+SETTINGS.usdRate+' SSP • Total in USD: '+fmtUSD(sspToUsd(total))+'</p>'; } else if(type==='sales'){ html='<h3 class="font-black">Sales Report - '+sales.length+' sales</h3><table class="mt-2"><thead><tr><th>Invoice</th><th>Date</th><th>Customer</th><th>Staff</th><th>Total</th><th>Method</th></tr></thead><tbody>'+sales.map(s=>'<tr><td>'+esc(s.invoice)+'</td><td>'+esc(s.date)+'</td><td>'+esc(s.customerName)+'</td><td>'+esc(s.staff)+'</td><td>'+fmt(s.total)+'</td><td>'+esc(s.method)+'</td></tr>').join('')+'</tbody></table>'; } else if(type==='profit'){ html='<h3 class="font-black">Profit Report</h3><table class="mt-2"><thead><tr><th>Invoice</th><th>Sales</th><th>Cost</th><th>Profit</th><th>Margin</th></tr></thead><tbody>'+sales.map(s=>'<tr><td>'+esc(s.invoice)+'</td><td>'+fmt(s.total)+'</td><td>'+fmt(s.cost)+'</td><td class="font-bold text-emerald-600">'+fmt(s.profit)+'</td><td>'+(Number(s.total)>0?((Number(s.profit)/Number(s.total))*100).toFixed(1)+'%':'-')+'</td></tr>').join('')+'</tbody></table>'; } else if(type==='expenses'){ let list=DB.expenses.filter(e=>e.date>=from&&e.date<=to); html='<h3 class="font-black">Expenses Report - '+fmt(list.reduce((a,e)=>a+Number(e.amount||0),0))+'</h3><table class="mt-2"><thead><tr><th>Date</th><th>Category</th><th>Description</th><th>Amount</th></tr></thead><tbody>'+list.map(e=>'<tr><td>'+esc(e.date)+'</td><td>'+esc(e.category)+'</td><td>'+esc(e.desc)+'</td><td>'+fmt(e.amount)+'</td></tr>').join('')+'</tbody></table>'; } else if(type==='debts'){ html='<h3 class="font-black">Debts Report</h3><table class="mt-2"><thead><tr><th>Customer</th><th>Total Debt</th><th>Balance</th></tr></thead><tbody>'+DB.customers.map(c=>'<tr><td>'+esc(c.name)+'</td><td>'+fmt(c.totalDebt||0)+'</td><td>'+fmt(c.balance||0)+'</td></tr>').join('')+'</tbody></table>'; } else if(type==='inventory'){ html='<h3 class="font-black">Inventory Report - Stock Value: '+fmt(DB.inventory.reduce((a,p)=>a+Number(p.qty||0)*Number(p.cost||0),0))+'</h3><table class="mt-2"><thead><tr><th>Product</th><th>Qty</th><th>Price</th><th>Cost</th><th>Value</th></tr></thead><tbody>'+DB.inventory.map(p=>'<tr><td>'+esc(p.name)+'</td><td>'+p.qty+'</td><td>'+fmt(p.price)+'</td><td>'+fmt(p.cost)+'</td><td>'+fmt(Number(p.qty||0)*Number(p.cost||0))+'</td></tr>').join('')+'</tbody></table>'; } else if(type==='attendance'){ html='<h3 class="font-black">Attendance Report</h3><table class="mt-2"><thead><tr><th>Date</th><th>Staff</th><th>Shift</th><th>Check-In</th><th>Check-Out</th><th>Hours</th></tr></thead><tbody>'+DB.attendance.filter(a=>a.date>=from&&a.date<=to).map(a=>'<tr><td>'+esc(a.date)+'</td><td>'+esc(a.staffName)+'</td><td>'+esc(a.shiftName)+'</td><td>'+esc(a.checkIn)+'</td><td>'+esc(a.checkOut||'-')+'</td><td>'+(a.hours||0)+'</td></tr>').join('')+'</tbody></table>'; } c.innerHTML=html||'<p class="text-slate-400">No data for this period</p>'; }
+function printReport(){ let c=document.getElementById('reportContent').innerHTML; document.getElementById('printArea').innerHTML='<div class="receipt"><div class="receipt-header"><div><h2>odù</h2><b>'+esc(SETTINGS.name)+'</b></div><div>'+todayStr()+'</div></div>'+c+'</div>'; document.getElementById('printArea').classList.remove('hidden'); window.print(); setTimeout(()=>document.getElementById('printArea').classList.add('hidden'),500); }
+function exportReportsCSV(){ let type=document.getElementById('repType').value; let rows=[['Report',type,'Date',todayStr()]]; DB.sales.forEach(s=>rows.push([s.invoice,s.date,s.customerName,s.total,s.method])); downloadCSV(rows,'odu-report-'+type+'-'+todayStr()+'.csv'); }
+
+// SETTINGS
+function fillSettings(){ document.getElementById('setName').value=SETTINGS.name||''; document.getElementById('setPhone').value=SETTINGS.phone||''; document.getElementById('setLocation').value=SETTINGS.location||''; document.getElementById('setCurrency').value=SETTINGS.currency||'SSP'; document.getElementById('setRate').value=SETTINGS.usdRate||6048; document.getElementById('setTax').value=SETTINGS.tax||0; document.getElementById('setAdminEmail').value=SETTINGS.adminEmail||''; document.getElementById('setAdminPass').value=SETTINGS.adminPass||''; document.getElementById('staffList').innerHTML=DB.staff.map(s=>'<div class="flex justify-between py-1 border-b"><span>'+esc(s.name)+' - '+esc(s.role)+' - PIN: '+esc(s.pin)+'</span><button onclick="deleteStaff(\''+s.id+'\')" class="text-red-600 font-bold text-xs">Delete</button></div>').join('')||'No staff yet'; }
+function saveSettings(){ SETTINGS.name=document.getElementById('setName').value.trim()||SETTINGS.name; SETTINGS.phone=document.getElementById('setPhone').value.trim(); SETTINGS.location=document.getElementById('setLocation').value.trim(); SETTINGS.currency=document.getElementById('setCurrency').value; SETTINGS.usdRate=Number(document.getElementById('setRate').value||6048); SETTINGS.tax=Number(document.getElementById('setTax').value||0); SETTINGS.adminEmail=document.getElementById('setAdminEmail').value.trim()||SETTINGS.adminEmail; SETTINGS.adminPass=document.getElementById('setAdminPass').value||SETTINGS.adminPass; saveDB(); syncUI(); renderAll(); alert('Settings saved! New Rate: 1 USD = '+SETTINGS.usdRate+' SSP'); }
+function addStaff(){ let name=document.getElementById('newStaffName').value.trim(); let pin=document.getElementById('newStaffPin').value.trim(); if(!name||pin.length!==4){ alert('Name and 4-digit PIN required'); return; } DB.staff.push({id:uid(),name,pin,role:document.getElementById('newStaffRole').value}); saveDB(); document.getElementById('newStaffName').value=''; document.getElementById('newStaffPin').value=''; fillSettings(); refreshStaffSelects(); alert('Staff added: '+name); }
+function deleteStaff(id){ if(!confirm('Delete staff?')) return; DB.staff=DB.staff.filter(s=>s.id!==id); saveDB(); fillSettings(); refreshStaffSelects(); }
+function refreshStaffSelects(){ let ss=document.getElementById('staffSelect'); if(ss){ ss.innerHTML=DB.staff.length?DB.staff.map(s=>'<option value="'+s.id+'">'+esc(s.name)+' - '+esc(s.role)+'</option>').join(''):'<option value="">No Staff - Add in Settings</option>'; } let sh=document.getElementById('shiftSelect'); if(sh){ sh.innerHTML=DB.shifts.map(s=>'<option value="'+s.id+'">'+esc(s.name)+' - '+esc(s.start)+' to '+esc(s.end)+'</option>').join(''); } }
+function backupData(){ let blob=new Blob([JSON.stringify({settings:SETTINGS,db:DB},null,2)],{type:'application/json'}); let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='odu-backup-'+todayStr()+'.json'; a.click(); alert('Backup downloaded!'); }
+function restoreDataPrompt(){ document.getElementById('restoreFile').click(); }
+function handleRestore(e){ let f=e.target.files[0]; if(!f) return; let r=new FileReader(); r.onload=()=>{ try{ let j=JSON.parse(r.result); if(j.db) DB=j.db; if(j.settings) SETTINGS=j.settings; saveDB(); renderAll(); syncUI(); alert('Backup restored!'); }catch(err){ alert('Invalid backup file'); } }; r.readAsText(f); }
+function resetAllData(){ if(!confirm('RESET ALL DATA? This deletes everything!')) return; if(!confirm('Are you REALLY sure?')) return; localStorage.removeItem('odu_v13_db'); localStorage.removeItem('odu_v13_settings'); location.reload(); }
+function downloadCSV(rows,name){ let csv=rows.map(r=>r.map(c=>'"'+String(c||'').replace(/"/g,'""')+'"').join(',')).join('\n'); let blob=new Blob([csv],{type:'text/csv'}); let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; a.click(); }
+function renderAll(){ renderDashboard(); renderInventory(); renderPosProducts(); renderCart(); renderDictionary(); renderCustomers(); renderExpenses(); renderAttendance(); renderReports(); fillSettings(); refreshStaffSelects(); syncUI(); }
+
+// INIT
+(function init(){ if(localStorage.getItem('odu_dark')==='1') document.body.classList.add('dark'); refreshStaffSelects(); syncUI(); let staffSel=document.getElementById('staffSelect'); if(staffSel && DB.staff.length===0){ /* admin can add staff in settings */ } renderAll(); })();
 </script>
-</body>
-</html>
+</body></html>
